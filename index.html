@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pizzas del 3x1</title>
+<meta name="description" content="Elige tu pizza para el pedido conjunto: tamaño, masa, salsa y 2 ingredientes.">
+<meta property="og:title" content="Elige tu pizza">
+<meta property="og:description" content="Pedido conjunto con la promo 3x1. Pon tu nombre, elige 2 ingredientes y envíala.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Lilita+One&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday occasion: a friendly group order among friends
+   IDEA the pizzeria counter: the pizza on a wooden peel and the paper order ticket under it
+   PICTURE the live pizza seen from above; toppings drop onto it as they are picked
+   COLOUR tomato-red field, plain white ground, cheese yellow for picks, dark crust-brown ink
+   TYPE Lilita One + Figtree
+   LAYOUT laptop: red stage column (sticky pizza + ticket) left, form right, list band below; phone: title, pizza, form, sticky send bar */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#160e0c);--ink:light-dark(#2a1410,#f6ebe5);--mut:light-dark(#76564d,#c3a69b);--red:light-dark(#d2291c,#9c1d14);--redk:light-dark(#a91d12,#7a140d);--redt:light-dark(#d2291c,#ff7466);--tile:light-dark(#fbf2ee,#231714);--line:light-dark(#ecd8d0,#3b2723);--tint:light-dark(#fff0e8,#1e1311);--card:light-dark(#ffffff,#271a17);--chz:#ffc83d;--dk:#2a1410;--paper:#fffdf7;--ok:light-dark(#1f7a35,#7fd68f);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Figtree",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Lilita One","Figtree",system-ui,sans-serif;font-weight:400;line-height:1.05;letter-spacing:-.01em;margin:0}
+.app{display:grid}
+@media(min-width:760px){.app{grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr)}}
+.stage{background:var(--red);color:#fff}
+.stage-in{padding:clamp(24px,4vw,44px) max(4vw,16px) 32px;display:grid;gap:16px}
+@media(min-width:760px){.stage-in{position:sticky;top:0;min-height:100svh;align-content:start}}
+h1{font-size:clamp(38px,5vw,54px);text-wrap:balance}
+.lede{margin:0;max-width:34em;color:#fff4f0}
+.pz{display:block;width:min(100%,460px,58svh);aspect-ratio:1;justify-self:center}
+@media(max-width:759px){.pz{width:min(100%,380px)}}
+.ticket{position:relative;justify-self:center;width:min(100%,460px);background:var(--paper);color:var(--dk);padding:14px 18px 12px;border-radius:6px 6px 0 0;margin-bottom:8px}
+.ticket::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:8px;background:conic-gradient(from -45deg at 50% 100%,var(--paper) 90deg,#0000 0) 0 0/16px 8px repeat-x}
+.tk-n{font:24px/1.1 "Lilita One","Figtree",sans-serif}
+.tk-l{font-size:14px;color:#6b4c44;margin-top:2px}
+.tk-i{font-weight:800;font-size:17px;margin-top:6px;padding-top:6px;border-top:1px dashed #d9c3b8}
+.panel{padding:clamp(20px,3.5vw,40px) max(4vw,16px) 0;container-type:inline-size;display:grid;gap:24px;align-content:start}
+fieldset{border:0;margin:0;padding:0}
+.h{display:flex;gap:10px;align-items:baseline;width:100%;font-weight:800;font-size:18px;margin:0 0 10px;padding:0}
+.opt{font-weight:400;color:var(--mut);font-size:15px}
+.cnt{margin-left:auto;font-weight:700;font-size:15px;color:var(--mut);white-space:nowrap}
+.cnt.full{color:var(--ink)}
+.in{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.in:focus{border-color:var(--mut)}
+:focus-visible{outline:3px solid #ffb000;outline-offset:2px}
+.ch input:focus-visible+span{outline:3px solid #ffb000;outline-offset:2px}
+.seg{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@container (min-width:460px){.seg4{grid-template-columns:repeat(4,minmax(0,1fr))}.seg6{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ch{position:relative;display:block;cursor:pointer}
+.ch input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.ch span{display:grid;align-content:center;min-height:52px;height:100%;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:var(--tile);font-weight:700;line-height:1.2}
+.ch small{display:block;font-weight:400;font-size:13px;color:var(--mut);margin-top:2px}
+.ch:hover span{border-color:var(--mut)}
+.ch input:checked+span{background:var(--chz);border-color:var(--dk);color:var(--dk)}
+.ch input:checked+span small{color:#5a3a22}
+.hint{margin:8px 0 0;color:var(--mut);font-size:14px}
+.hint.warn{color:var(--bad);font-weight:700}
+.grp{margin:16px 0 8px;font-size:14px;font-weight:700;color:var(--mut)}
+.tiles{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
+.ing{position:relative;display:grid;justify-items:center;align-content:start;gap:5px;padding:10px 6px 9px;min-height:92px;border:2px solid var(--line);border-radius:14px;background:var(--tile);color:var(--ink);font:600 14px/1.15 "Figtree",system-ui,sans-serif;text-align:center;cursor:pointer;transition:opacity .15s}
+.ing svg{width:40px;height:40px;overflow:visible}
+.ing:hover{border-color:var(--mut)}
+.ing[aria-pressed=true]{background:var(--chz);border-color:var(--dk);color:var(--dk)}
+.num{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:var(--dk);color:#fff;font-size:13px;display:grid;place-items:center}
+.full .ing:not([aria-pressed=true]){opacity:.45}
+.err{color:var(--bad);margin:6px 0 0;font-size:15px;font-weight:600}
+.bar{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;gap:12px;margin:0 calc(-1 * max(4vw,16px));padding:12px max(4vw,16px) calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:2px solid var(--line)}
+#mini{width:52px;height:52px;flex:none}
+@media(min-width:760px){#mini{display:none}}
+.bar-t{flex:1;display:grid;line-height:1.25}
+.bar-t b{font-size:16px}
+.bar-t span{font-size:14px;color:var(--mut)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border:0;border-radius:14px;background:var(--red);color:#fff;font:800 16px/1 "Figtree",system-ui,sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--redk)}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn.ghost:hover{border-color:var(--ink)}
+.btn[disabled]{opacity:.6;cursor:wait}
+.res{border:2px solid var(--line);border-radius:16px;padding:16px;background:var(--tint);display:grid;gap:12px}
+.res p{margin:0}
+.res .ok{color:var(--ok)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.msg{margin:0;padding:12px;border-radius:10px;background:var(--card);border:1px dashed var(--line);font:14px/1.45 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.band{padding:clamp(28px,4vw,56px) max(4vw,16px)}
+.list{background:var(--tint)}
+.wrap{max-width:1240px;margin:0 auto;display:grid;gap:18px}
+.lh{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 24px}
+.lh h2{font-size:clamp(32px,4vw,44px)}
+.sum{display:flex;align-items:center;gap:10px}
+.sum>b{font:clamp(34px,4vw,46px)/1 "Lilita One","Figtree",sans-serif;color:var(--redt)}
+.sum span{display:grid;line-height:1.25;font-weight:700}
+.sum small{color:var(--mut);font-size:14px;font-weight:400}
+#cpAll{margin-left:auto}
+.state{margin:0;color:var(--mut)}
+.cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}
+.card{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:start;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.card svg{width:84px;height:84px}
+.card h3{font-size:22px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.card p{margin:3px 0 0}
+.ci{font-weight:700}
+.cs,.cm{font-size:14px;color:var(--mut)}
+.cn{font-size:14px}
+.chip{font:700 13px/1 "Figtree",sans-serif;padding:4px 8px;border-radius:999px;background:var(--chz);color:var(--dk)}
+.foot{margin:6px 0 0;font-size:14px;color:var(--mut);max-width:70ch}
+.drop{animation:drop .5s cubic-bezier(.2,.9,.3,1.25) both;transform-box:fill-box;transform-origin:center}
+@keyframes drop{from{opacity:0;transform:translateY(-22px) scale(1.6)}to{opacity:1;transform:none}}
+.shake{animation:shk .4s}
+@keyframes shk{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+@media(prefers-reduced-motion:reduce){.drop,.shake{animation:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs id="sym"></defs></svg>
+<main class="app">
+  <section class="stage">
+    <div class="stage-in">
+      <h1>Elige tu pizza</h1>
+      <p class="lede">Pedido conjunto con la promo 3x1. Cada uno elige tamaño, masa, salsa y 2 ingredientes. Valen todos menos queso de cabra, salmón y panceta.</p>
+      <svg class="pz" id="pz" viewBox="-12 -12 444 444" role="img" aria-label="Pizza margarita"></svg>
+      <div class="ticket" aria-live="polite">
+        <div class="tk-n" id="tkN">Tu pizza</div>
+        <div class="tk-l" id="tkL">Mediana · Original · Tomate</div>
+        <div class="tk-i" id="tkI">Elige 2 ingredientes</div>
+      </div>
+    </div>
+  </section>
+
+  <form class="panel" id="f" novalidate>
+    <div>
+      <label class="h" for="nm">Tu nombre</label>
+      <input class="in" id="nm" type="text" maxlength="40" autocomplete="given-name" placeholder="Cómo te llamas">
+      <p class="err" id="nmErr" hidden>Pon tu nombre para saber de quién es la pizza.</p>
+    </div>
+    <fieldset><legend class="h">Tamaño</legend><div class="seg" id="gS"></div></fieldset>
+    <fieldset><legend class="h">Masa</legend><div class="seg seg6" id="gM"></div><p class="hint">Cabra &amp; Roll no entra: el borde lleva queso de cabra.</p></fieldset>
+    <fieldset><legend class="h">Salsa</legend><div class="seg seg4" id="gSa"></div></fieldset>
+    <fieldset id="fsI"><legend class="h">Ingredientes <span class="cnt" id="cnt">0 de 2</span></legend>
+      <p class="hint" id="ingHint">Elige 2. Para cambiar uno, quítalo primero.</p>
+      <div id="gI"></div>
+    </fieldset>
+    <div>
+      <label class="h" for="no">Algo más <span class="opt">(opcional)</span></label>
+      <input class="in" id="no" type="text" maxlength="120" placeholder="Bien hecha, sin cortar…">
+    </div>
+    <div class="res" id="res" hidden aria-live="polite"></div>
+    <div class="bar">
+      <svg id="mini" viewBox="20 20 380 380" aria-hidden="true"></svg>
+      <div class="bar-t"><b id="barI">Elige 2 ingredientes</b><span id="barS">Mediana · Original · Tomate</span></div>
+      <button class="btn" id="go" type="submit">Enviar mi pizza</button>
+    </div>
+  </form>
+</main>
+
+<section class="list band" id="lista">
+  <div class="wrap">
+    <div class="lh">
+      <h2>La lista</h2>
+      <div class="sum"><b id="nPz">0</b><span><span id="pzW">pizzas</span><small id="promo">Faltan 3 para la promo 3x1</small></span></div>
+      <button class="btn ghost" id="cpAll" type="button" hidden>Copiar pedido completo</button>
+    </div>
+    <p class="state" id="lst">Cargando la lista…</p>
+    <div class="cards" id="cards"></div>
+    <textarea class="in" id="cpBox" rows="6" readonly hidden aria-label="Pedido completo para copiar"></textarea>
+    <p class="foot">Ingredientes de “Crea tu pizza” y de las demás pizzas de la carta, quitando queso de cabra, salmón y panceta, como dijo la tienda. Lo que envías (nombre y pizza) lo ve cualquiera que tenga el enlace. Para quitar una pizza, quien organiza borra su fila en la hoja de Google.</p>
+  </div>
+</section>
+
+<script>
+{
+/* Dirección de la aplicación web de Google Apps Script (la que termina en /exec). */
+const API="";
+
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const has=(o,k)=>typeof k==="string"&&Object.hasOwn(o,k);
+
+const SIZ={m:["Mediana","29 cm"],f:["Familiar","38 cm"]};
+const MAS={original:["Original","La de siempre"],madrizzima:["Madrizzima","Masa madre, crujiente"],croissantizzima:["Croissantízzima","Estilo croissant"],mroll:["Mozzarella Roll","Borde relleno de queso"],finizzima:["Finízzima","La más fina"],veggi:["Veggi Thin Crust","Vegana y fina"]};
+const SAL={tomate:"Tomate",bbq:"BBQ original",crema:"Crema fresca",sin:"Sin salsa"};
+const SALTXT={tomate:"salsa de tomate",bbq:"salsa BBQ",crema:"crema fresca",sin:"sin salsa"};
+const ING=[["carne","Carne de cerdo y vacuno","p"],["pollo","Pollo","p"],["atun","Atún","p"],["salchicha","Salchicha","p"],["bcrisp","Bacon crispy","p"],["buffalo","Pollo Buffalo","p"],["pepp","Pepperoni","p"],["bacon","Bacon","p"],["york","York","p"],["vchick","VeggiChicken","p"],
+["cebolla","Cebolla","v"],["maiz","Maíz","v"],["champi","Champiñón","v"],["pimiento","Pimiento verde","v"],["olive","Aceitunas negras","v"],["pina","Piña","v"],["tomate","Tomate natural","v"],["cebcar","Cebolla caramelizada","v"],
+["cheddar","Cheddar","c"],["emmental","Emmental","c"],["parm","Parmesano","c"],["gorg","Gorgonzola","c"],["manchego","Queso manchego","c"],["raclette","Queso raclette","c"],["patata","Láminas de patata","c"],["aguacate","Aguacate","c"],["trufa","Salsa de trufa negra","c"]];
+const GRP={p:"Carnes y proteínas",v:"Verduras y fruta",c:"De otras pizzas de la carta"};
+const NAME=Object.fromEntries(ING.map(x=>[x[0],x[1]]));
+
+/* toppings: [shape, shadow rx, shadow ry], drawn around 0,0 */
+const SYM={
+carne:['<path d="M-9-3C-8-9 0-11 5-8S12 0 9 5 0 11-5 9-11 3-9-3z" fill="#6e3b22"/><path d="M-5-5c2-3 6-3 8-1" stroke="#a0603a" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="2" cy="3" r="2" fill="#4a2312"/><circle cx="-4" cy="4" r="1.4" fill="#4a2312"/>',10,9],
+pollo:['<rect x="-10" y="-7" width="20" height="14" rx="6" fill="#e9c48c"/><path d="M-5-6l-3 12M1-7l-3 14M7-6l-3 12" stroke="#a8692f" stroke-width="1.8" stroke-linecap="round"/><path d="M-8-4q4-3 14-2" stroke="#f8e2b8" stroke-width="1.5" fill="none" stroke-linecap="round"/>',10,7],
+atun:['<path d="M-10-2c2-5 8-6 10-3 3-3 9-1 9 3s-5 6-9 4c-3 3-9 2-10-4z" fill="#c9a49b"/><path d="M-6 0q3-2 6 0t6 0" stroke="#a37d74" stroke-width="1.4" fill="none"/><path d="M-7-3q3-2 6-1" stroke="#ecd6cf" stroke-width="1.3" fill="none" stroke-linecap="round"/>',10,6],
+salchicha:['<circle r="9" fill="#b5523e"/><circle r="6.5" fill="#d98b73"/><circle cx="-2" cy="-1.5" r="1" fill="#b5523e"/><circle cx="2.5" cy="1.5" r="1" fill="#b5523e"/><circle cx="1" cy="-3.5" r=".9" fill="#b5523e"/><path d="M-6-5a8 8 0 0 1 7-3" stroke="#eaa892" stroke-width="1.4" fill="none" stroke-linecap="round"/>',9,9],
+bcrisp:['<rect x="-9" y="-6" width="7" height="5" rx="1.5" fill="#8c2a1a" transform="rotate(-20)"/><rect x="1" y="-7" width="6" height="4" rx="1.5" fill="#a83a22" transform="rotate(25)"/><rect x="-4" y="2" width="8" height="4.5" rx="1.5" fill="#7a2214" transform="rotate(10)"/><path d="M-8-5l4 1M2-5l4 2M-2 4h5" stroke="#e8b08c" stroke-width="1" stroke-linecap="round"/>',9,7],
+buffalo:['<path d="M-10-3c1-5 7-7 11-5 5 0 9 4 8 8s-6 7-11 6-9-4-8-9z" fill="#e07a2e"/><circle cx="-3" cy="-1" r="1.6" fill="#b9431a"/><circle cx="3" cy="2" r="1.3" fill="#b9431a"/><circle cx="4" cy="-3" r="1" fill="#c0261b"/><path d="M-7-4q4-4 10-3" stroke="#f7b06e" stroke-width="1.5" fill="none" stroke-linecap="round"/>',10,8],
+pepp:['<circle r="11" fill="#b8271c"/><circle r="10.2" fill="none" stroke="#8c1810" stroke-width="1.6"/><g fill="#e7776c"><circle cx="-4" cy="-3" r="1.6"/><circle cx="3" cy="-5" r="1.2"/><circle cx="4" cy="3" r="1.7"/><circle cx="-3" cy="5" r="1.2"/><circle r="1"/></g><path d="M-8-5a10 10 0 0 1 6-5" stroke="#e8645a" stroke-width="1.5" fill="none" stroke-linecap="round"/>',11,11],
+bacon:['<path d="M-14-4q3.5-4 7 0t7 0 7 0 7 0v8q-3.5-4-7 0t-7 0-7 0-7 0z" fill="#c2453a"/><path d="M-14 0q3.5-4 7 0t7 0 7 0 7 0" stroke="#f3cfc2" stroke-width="2.2" fill="none"/><path d="M-14 3q3.5-4 7 0t7 0 7 0 7 0" stroke="#9e2f26" stroke-width="1" fill="none"/>',14,6],
+york:['<rect x="-8" y="-8" width="16" height="16" rx="2.5" fill="#f0a3a0" stroke="#dc8580" stroke-width="1.2"/><path d="M-5-5h7" stroke="#f9cdca" stroke-width="1.6" stroke-linecap="round"/>',9,9],
+vchick:['<path d="M-9-4c2-4 7-5 10-3 4-1 8 2 7 6s-4 7-9 6-10-3-8-9z" fill="#d8bf8e"/><path d="M-5-4l-2 9M1-5l-2 10" stroke="#a88a55" stroke-width="1.6" stroke-linecap="round"/><path d="M-6-4q3-3 8-2" stroke="#f2e4c4" stroke-width="1.3" fill="none" stroke-linecap="round"/>',9,7],
+cebolla:['<path d="M-10 5a11 11 0 0 1 20-5" stroke="#c9a1c9" stroke-width="1.2" fill="none" stroke-linecap="round" transform="translate(0 1.8)"/><path d="M-10 5a11 11 0 0 1 20-5" stroke="#f8f0f8" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M-6 7a7 7 0 0 1 12-3" stroke="#efe0ee" stroke-width="2.4" fill="none" stroke-linecap="round"/>',9,4],
+maiz:['<g fill="#f5c22e" stroke="#dfa316" stroke-width=".8"><ellipse cx="-5" cy="-3" rx="3.2" ry="2.6"/><ellipse cx="2" cy="-4" rx="3" ry="2.6"/><ellipse cx="-1" cy="3" rx="3.2" ry="2.6"/><ellipse cx="6" cy="2" rx="2.8" ry="2.4"/></g><g fill="#fde58a"><circle cx="-6" cy="-4" r="1"/><circle cx="1" cy="-5" r="1"/><circle cx="-2" cy="2" r="1"/><circle cx="5" cy="1" r=".9"/></g>',9,6],
+champi:['<path d="M-11 2C-11-6-6-10 0-10S11-6 11 2c-3 0-5 1-6 2v6H-5V4c-1-1-3-2-6-2z" fill="#dcc7a8" stroke="#9c7b58" stroke-width="1.3"/><path d="M-7 1c3-2 11-2 14 0" stroke="#b39371" stroke-width="1.1" fill="none"/><path d="M-6-6q5-3 10 0" stroke="#f5eadb" stroke-width="1.4" fill="none" stroke-linecap="round"/>',11,10],
+pimiento:['<path d="M-11 5Q-4-9 11-3" stroke="#2c7a26" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-9 3Q-3-7 9-3" stroke="#6cbf55" stroke-width="1.5" fill="none" stroke-linecap="round"/>',11,5],
+olive:['<circle r="6.5" fill="none" stroke="#211b1b" stroke-width="4.5"/><path d="M-6-3a7 7 0 0 1 5-4" stroke="#6a5d5d" stroke-width="1.4" fill="none" stroke-linecap="round"/>',9,9],
+pina:['<path d="M-9 7L0-9 9 7z" fill="#f6cf45" stroke="#e2ab1e" stroke-width="1.6" stroke-linejoin="round"/><path d="M0-5v10M-4 3l4-4 4 4" stroke="#fbe38a" stroke-width="1" fill="none"/>',9,8],
+tomate:['<circle r="11" fill="#e0402f"/><circle r="8" fill="#ee6a52"/><path d="M0-8V8M-7-4L7 4M-7 4L7-4" stroke="#e0402f" stroke-width="1.6"/><g fill="#f8dc7a"><circle cx="-3" cy="-4" r="1"/><circle cx="4" cy="-3" r="1"/><circle cx="-4" cy="3" r="1"/><circle cx="3" cy="4" r="1"/></g>',11,11],
+cebcar:['<path d="M-11 2c3-6 6 4 9-2s5 4 8-1 4 3 5 1" stroke="#8a4a1c" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M-9 6c3-4 5 2 8-1s4 3 7 0" stroke="#b9702f" stroke-width="2.2" fill="none" stroke-linecap="round"/>',11,5],
+cheddar:['<g stroke-linecap="round"><path d="M-10-4l14 3" stroke="#ef8a1a" stroke-width="3.4"/><path d="M-6 3l13-4" stroke="#f39a2c" stroke-width="3.4"/><path d="M-2 7l10 1" stroke="#e57c10" stroke-width="3"/><path d="M-9-4.6l8 1.8" stroke="#fbc06a" stroke-width="1"/></g>',10,7],
+emmental:['<rect x="-8" y="-7" width="16" height="14" rx="2" fill="#f6e19a"/><circle cx="-3" cy="-2" r="2.2" fill="#e2c46a"/><circle cx="3.5" cy="2.5" r="1.7" fill="#e2c46a"/><circle cx="3" cy="-4" r="1" fill="#e2c46a"/><path d="M-6-5h10" stroke="#fdf2c9" stroke-width="1.4" stroke-linecap="round"/>',9,8],
+parm:['<path d="M-11 2C-6-7 6-8 11-2c-5-1-9 1-11 6-3-3-7-4-11-2z" fill="#f4ebcf" stroke="#d8c695" stroke-width="1"/><path d="M-6-1q6-5 13-2" stroke="#fffaf0" stroke-width="1.2" fill="none" stroke-linecap="round"/>',11,5],
+gorg:['<path d="M-9-2c0-6 7-8 11-5 5-1 8 4 6 8s-6 6-10 5-8-3-7-8z" fill="#f2eee0"/><g fill="#4f8279"><circle cx="-3" cy="-2" r="1.5"/><circle cx="3" cy="1" r="1.2"/><circle cy="4" r="1"/><circle cx="4" cy="-4" r=".9"/></g><path d="M-6 0q2-2 5-1" stroke="#6d9a90" stroke-width=".9" fill="none"/>',9,8],
+manchego:['<path d="M-10 6L8-8 10 6z" fill="#f3de9c" stroke="#a77233" stroke-width="2" stroke-linejoin="round"/><path d="M-5 4L7-5" stroke="#fbefc5" stroke-width="1.2" stroke-linecap="round"/>',10,7],
+raclette:['<path d="M-13 0c0-8 8-12 15-10s12 6 10 12-7 9-14 8-11-3-11-10z" fill="#f4cf6a" opacity=".93"/><path d="M-8-2c1-4 6-6 10-4" stroke="#fbe7a8" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="4" cy="3" r="2" fill="#e5b445"/>',12,10],
+patata:['<circle r="10" fill="#f2d07d" stroke="#d6a142" stroke-width="1.5"/><circle cx="-3" cy="-3" r="1.3" fill="#e0b55a"/><circle cx="3" cy="2" r="1" fill="#e0b55a"/><path d="M-6-6a9 9 0 0 1 6-3" stroke="#fbe9b8" stroke-width="1.4" fill="none" stroke-linecap="round"/>',10,10],
+aguacate:['<path d="M-12 4C-8-8 6-11 12-6 4-5-3-1-8 7z" fill="#9ccb57"/><path d="M-12 4C-8-8 6-11 12-6" stroke="#355f22" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M-6 1C-3-4 2-6 7-6" stroke="#d6eb9a" stroke-width="1.4" fill="none" stroke-linecap="round"/>',11,7],
+trufa:['<path d="M-12 2c3-5 5 5 8 0s5 5 8 0 5 4 8 0" stroke="#2a1a12" stroke-width="2.4" fill="none" stroke-linecap="round"/><g fill="#2a1a12"><circle cx="-6" cy="-5" r="1.3"/><circle cx="5" cy="6" r="1.1"/><circle cx="9" cy="-4" r=".9"/></g>',0,0]};
+const PC={raclette:7,bacon:9,trufa:9,aguacate:10,pepp:12,tomate:9,champi:11};
+const CR={original:{w:26,a:"#e9b56a",b:"#f3c57a",c:"#c27c35"},madrizzima:{w:30,a:"#e2a75c",b:"#efbd72",c:"#b86f2c"},croissantizzima:{w:26,a:"#e8ad5c",b:"#f6cd84",c:"#b9702c"},mroll:{w:32,a:"#e9b56a",b:"#f4c97e",c:"#c27c35"},finizzima:{w:12,a:"#d99a4c",b:"#e0a556",c:"#a9672a"},veggi:{w:12,a:"#dcae6c",b:"#e6bb7c",c:"#b3793a"}};
+const SA={tomate:["#e04a30","#b52c1a"],bbq:["#7a3519","#4d1b0b"],crema:["#fbf4e6","#ecdcc0"]};
+
+const rng=s=>{s=s%2147483647||1;return()=>(s=s*16807%2147483647)/2147483647};
+const hsh=t=>{let h=7;for(const c of t)h=(h*31+c.charCodeAt(0))%2147483647;return h||1};
+const f1=n=>n.toFixed(1);
+const arc=(rr,a1,a2,col,op,wd)=>{const p=a=>[f1(rr*Math.cos(a*Math.PI/180)),f1(rr*Math.sin(a*Math.PI/180))];const[x1,y1]=p(a1),[x2,y2]=p(a2);return`<path d="M${x1} ${y1}A${rr} ${rr} 0 0 1 ${x2} ${y2}" fill="none" stroke="${col}" stroke-opacity="${op}" stroke-width="${wd}" stroke-linecap="round"/>`};
+
+$("#sym").innerHTML=Object.entries(SYM).map(([id,[sh,rx,ry]])=>`<g id="t-${id}">${rx?`<ellipse cx="1.6" cy="2.2" rx="${rx}" ry="${ry}" fill="#3a0e02" opacity=".22"/>`:""}${sh}</g>`).join("");
+
+function pizza(o,u,anim,board){
+  const R=188,C=CR[o.m]||CR.original,w=C.w,ri=R-w,sz=o.s==="f"?1:.86,r=rng(11),S=SA[o.sa];
+  let s=`<defs><radialGradient id="cr${u}" cx="0" cy="0" r="${R}" gradientUnits="userSpaceOnUse"><stop offset="${(ri/R).toFixed(3)}" stop-color="${C.a}"/><stop offset="${((ri+w*.4)/R).toFixed(3)}" stop-color="${C.b}"/><stop offset="1" stop-color="${C.c}"/></radialGradient>`;
+  if(S)s+=`<radialGradient id="sa${u}" cx="-40" cy="-50" r="${f1(ri*1.2)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${S[0]}"/><stop offset="1" stop-color="${S[1]}"/></radialGradient>`;
+  if(board)s+=`<radialGradient id="wd${u}" cx="170" cy="160" r="270" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#b9854f"/><stop offset="1" stop-color="#74431d"/></radialGradient>`;
+  s+="</defs>";
+  if(board){
+    s+=`<circle cx="222" cy="226" r="206" fill="#3b0603" opacity=".35"/><circle cx="210" cy="210" r="206" fill="url(#wd${u})"/>`;
+    for(const g of[150,174,197])s+=`<circle cx="210" cy="210" r="${g}" fill="none" stroke="#4e2a10" stroke-opacity=".2" stroke-width="1.5" stroke-dasharray="${40+g%30} ${24+g%17}"/>`;
+    s+=`<g transform="translate(210 210)">${arc(203,195,280,"#f3cf9e",.45,3)}</g>`;
+  }
+  s+=`<g transform="translate(210 210) scale(${sz})"><circle cx="5" cy="7" r="${R}" fill="#2d0f02" opacity=".3"/><circle r="${R}" fill="url(#cr${u})"/>`;
+  if(o.m==="madrizzima"){
+    for(let k=0;k<24;k++){const a=r()*6.283,d=ri+w*(.25+r()*.55);s+=`<g transform="translate(${f1(d*Math.cos(a))} ${f1(d*Math.sin(a))}) rotate(${(a*57.3+90)|0})"><ellipse rx="${f1(2+r()*3.5)}" ry="${f1(1.4+r()*1.6)}" fill="#6b3a17" opacity=".6"/></g>`}
+    for(let k=0;k<12;k++){const a=r()*6.283,d=ri+w*(.3+r()*.4);s+=`<circle cx="${f1(d*Math.cos(a))}" cy="${f1(d*Math.sin(a))}" r="${f1(3+r()*3)}" fill="#f9dca0" opacity=".55"/>`}
+  }else if(o.m==="croissantizzima"){
+    [.22,.5,.78].forEach((q,k)=>{s+=`<circle r="${f1(ri+w*q)}" fill="none" stroke="${k%2?"#a9631f":"#fbe2ad"}" stroke-width="1.6" stroke-dasharray="${k%2?"10 7":"22 6"}" opacity=".85"/>`});
+  }else if(o.m==="mroll"){
+    for(let k=0;k<12;k++){const a=k/12*6.283+r()*.3,d=ri+w*.5;s+=`<g transform="translate(${f1(d*Math.cos(a))} ${f1(d*Math.sin(a))}) rotate(${(a*57.3+90)|0})"><ellipse rx="9" ry="4.6" fill="#fff1c6"/><ellipse cx="-2" cy="-1.5" rx="4" ry="1.4" fill="#fffbe9"/></g>`}
+  }else if(o.m==="finizzima"||o.m==="veggi"){
+    s+=`<circle r="${R-1}" fill="none" stroke="#8e4c18" stroke-opacity=".5" stroke-width="2"/>`;
+  }
+  s+=arc(R-4,200,285,"#fff2d6",.55,3)+`<circle r="${ri}" fill="#e7c07c"/>`;
+  if(S)s+=`<circle r="${ri-3}" fill="url(#sa${u})"/>`;
+  const cm=o.sa==="crema"?"#fff8e4":"#fff1c8";
+  for(let k=0;k<40;k++){const a=r()*6.283,d=Math.sqrt(r())*(ri-16),x=f1(d*Math.cos(a)),y=f1(d*Math.sin(a));s+=`<ellipse cx="${x}" cy="${y}" rx="${f1(11+r()*15)}" ry="${f1(8+r()*10)}" transform="rotate(${(r()*180)|0} ${x} ${y})" fill="${cm}" opacity=".8"/>`}
+  for(let k=0;k<16;k++){const a=r()*6.283,d=Math.sqrt(r())*(ri-14);s+=`<circle cx="${f1(d*Math.cos(a))}" cy="${f1(d*Math.sin(a))}" r="${f1(2.5+r()*4)}" fill="#dca24a" opacity=".45"/>`}
+  o.i.forEach((id,j)=>{
+    if(!has(SYM,id))return;
+    const q=rng(hsh(id)+j*97),N=PC[id]||13,mx=ri-30;
+    for(let k=0;k<N;k++){
+      const t=(k+.25+.5*j)/N,d=mx*Math.sqrt(t)*(.9+q()*.12),a=k*2.39996+j*1.25+q()*.35;
+      s+=`<g transform="translate(${f1(d*Math.cos(a))} ${f1(d*Math.sin(a))}) rotate(${(q()*360)|0}) scale(${(1.55*(.9+q()*.25)).toFixed(2)})"><g${anim===id?` class="drop" style="animation-delay:${k*40}ms"`:""}><use href="#t-${id}"/></g></g>`;
+    }
+  });
+  return s+"</g>";
+}
+
+const st={s:"m",m:"original",sa:"tomate",i:[]};
+let few=false,lastMsg="",orders=[],lastRaw="",busy=false,mine=[];
+try{const m=JSON.parse(localStorage.getItem("pz-mine")||"[]");if(Array.isArray(m))mine=m.filter(x=>typeof x==="string")}catch{}
+const ingTxt=i=>i.length?i.map(id=>NAME[id]).join(" + "):"Sin ingredientes extra";
+const line=o=>`${SIZ[o.s][0]} · ${MAS[o.m][0]} · ${SAL[o.sa]}`;
+const chip=(nm,v,t,sub)=>`<label class="ch"><input type="radio" name="${nm}" value="${v}"${st[nm]===v?" checked":""}><span>${t}${sub?`<small>${sub}</small>`:""}</span></label>`;
+
+$("#gS").innerHTML=Object.entries(SIZ).map(([v,[t,sb]])=>chip("s",v,t,sb)).join("");
+$("#gM").innerHTML=Object.entries(MAS).map(([v,[t,sb]])=>chip("m",v,t,sb)).join("");
+$("#gSa").innerHTML=Object.entries(SAL).map(([v,t])=>chip("sa",v,t,"")).join("");
+$("#gI").innerHTML=Object.entries(GRP).map(([g,lab])=>`<p class="grp">${lab}</p><div class="tiles">${ING.filter(x=>x[2]===g).map(([id,nm])=>`<button type="button" class="ing" data-id="${id}" aria-pressed="false"><svg viewBox="-16 -16 32 32" aria-hidden="true"><use href="#t-${id}"/></svg><span>${nm}</span><b class="num" hidden></b></button>`).join("")}</div>`).join("");
+
+function draw(anim){
+  few=false;
+  const n=$("#nm").value.trim(),k=st.i.length;
+  $("#pz").innerHTML=pizza(st,"s",anim,true);
+  $("#pz").setAttribute("aria-label",`Pizza ${SIZ[st.s][0].toLowerCase()}, masa ${MAS[st.m][0]}, ${SALTXT[st.sa]}${k?", con "+st.i.map(id=>NAME[id]).join(" y "):""}`);
+  $("#mini").innerHTML=pizza(st,"b",null,false);
+  for(const b of document.querySelectorAll(".ing")){const ix=st.i.indexOf(b.dataset.id),nb=b.querySelector(".num");b.setAttribute("aria-pressed",ix>=0);nb.hidden=ix<0;nb.textContent=ix+1}
+  $("#gI").classList.toggle("full",k>=2);
+  $("#cnt").textContent=`${k} de 2`;$("#cnt").classList.toggle("full",k===2);
+  $("#tkN").textContent=n?`Pizza de ${n}`:"Tu pizza";
+  $("#tkL").textContent=line(st);$("#barS").textContent=line(st);
+  const it=k===0?"Elige 2 ingredientes":k===1?`${NAME[st.i[0]]} + …`:ingTxt(st.i);
+  $("#tkI").textContent=it;$("#barI").textContent=it;
+  if($("#res").dataset.kind==="few")hideRes();
+}
+const hideRes=()=>{$("#res").hidden=true;$("#res").dataset.kind=""};
+const showRes=(kind,html)=>{const r=$("#res");r.innerHTML=html;r.dataset.kind=kind;r.hidden=false;r.scrollIntoView({block:"nearest",behavior:"smooth"})};
+
+$("#f").addEventListener("change",e=>{const t=e.target;if(t.type==="radio"&&has(st,t.name)){st[t.name]=t.value;draw()}});
+$("#gI").addEventListener("click",e=>{
+  const b=e.target.closest(".ing");if(!b)return;
+  const id=b.dataset.id,ix=st.i.indexOf(id);let anim=null;
+  if(ix>=0)st.i.splice(ix,1);
+  else if(st.i.length>=2){const c=$("#cnt"),h=$("#ingHint");h.textContent="Ya tienes 2. Quita uno para elegir otro.";h.classList.add("warn");c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake");return}
+  else{st.i.push(id);anim=id}
+  $("#ingHint").textContent="Elige 2. Para cambiar uno, quítalo primero.";$("#ingHint").classList.remove("warn");
+  draw(anim);
+});
+$("#nm").addEventListener("input",()=>{$("#nmErr").hidden=true;try{localStorage.setItem("pz-n",$("#nm").value)}catch{}draw()});
+try{$("#nm").value=localStorage.getItem("pz-n")||""}catch{}
+
+const newKey=()=>Array.from(crypto.getRandomValues(new Uint32Array(2)),x=>x.toString(36)).join("").slice(0,14);
+const msgOf=o=>`Pizza de ${o.n}\n${SIZ[o.s][0]}, masa ${MAS[o.m][0]}, ${SALTXT[o.sa]}\nIngredientes: ${ingTxt(o.i)}${o.no?`\nNota: ${o.no}`:""}`;
+
+/* the sheet stores readable names; map them back to ids to draw */
+const low=v=>String(v??"").trim().toLowerCase();
+const RS=Object.fromEntries(Object.entries(SIZ).map(([k,v])=>[low(v[0]),k]));
+const RM=Object.fromEntries(Object.entries(MAS).map(([k,v])=>[low(v[0]),k]));
+const RSA=Object.fromEntries(Object.entries(SAL).map(([k,v])=>[low(v),k]));
+const RI=Object.fromEntries(ING.map(([k,v])=>[low(v),k]));
+const lk=(map,v)=>{const k=low(v);return has(map,k)?map[k]:null};
+const fromRow=p=>{
+  if(!p||typeof p!=="object")return null;
+  const t=(v,m)=>String(v??"").slice(0,m);
+  const x={s:t(p.s,30),m:t(p.m,30),sa:t(p.sa,30),i:Array.isArray(p.i)?p.i.slice(0,2).map(v=>t(v,40)):[]};
+  return{n:t(p.n,40),no:t(p.no,140),t:Number(p.t)||0,id:t(p.id,24),x,s:lk(RS,x.s)||"m",m:lk(RM,x.m)||"original",sa:lk(RSA,x.sa)||"tomate",i:[...new Set(x.i.map(v=>lk(RI,v)).filter(Boolean))]};
+};
+const oIng=o=>o.x.i.length?o.x.i.join(" + "):"Sin ingredientes extra";
+const oLine=o=>[o.x.s,o.x.m,o.x.sa].filter(Boolean).join(" · ");
+const oSal=o=>{const k=lk(RSA,o.x.sa);return k?SALTXT[k]:`salsa ${o.x.sa}`};
+
+async function send(o){
+  if(!API)return{ok:false};
+  try{
+    const r=await fetch(API,{method:"POST",body:JSON.stringify({k:o.k,n:o.n,s:SIZ[o.s][0],m:MAS[o.m][0],sa:SAL[o.sa],i:o.i.map(id=>NAME[id]),no:o.no})});
+    const j=await r.json();return j&&typeof j==="object"?j:{ok:false};
+  }catch{return{ok:false}}
+}
+
+$("#f").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const n=$("#nm").value.trim();
+  if(!n){$("#nmErr").hidden=false;$("#nm").focus();$("#nm").scrollIntoView({block:"center",behavior:"smooth"});return}
+  if(st.i.length<2&&!few){
+    showRes("few",`<p><b>Llevas ${st.i.length} ${st.i.length===1?"ingrediente":"ingredientes"} de 2.</b> ¿La envías así?</p><div class="row"><button class="btn" type="submit">Enviar así</button><button class="btn ghost" type="button" data-act="pick">Elegir más</button></div>`);
+    few=true;return;
+  }
+  const go=$("#go");go.disabled=true;go.textContent="Enviando…";
+  const o={k:newKey(),n,s:st.s,m:st.m,sa:st.sa,i:[...st.i],no:$("#no").value.trim().slice(0,140)};
+  const res=await send(o);
+  go.disabled=false;go.textContent="Enviar mi pizza";few=false;
+  if(res.ok){
+    mine.push(o.k);try{localStorage.setItem("pz-mine",JSON.stringify(mine.slice(-30)))}catch{}
+    showRes("ok",`<p class="ok"><b>¡Apuntada!</b> Tu pizza ya está en la lista.</p><div class="row"><a class="btn ghost" href="#lista">Ver la lista</a><button class="btn ghost" type="button" data-act="again">Pedir otra</button></div>`);
+    load();
+  }else{
+    lastMsg=msgOf(o);
+    const why=res.error==="lleno"?"La lista está llena.":"No se ha podido apuntar en la lista.";
+    showRes("wa",`<p><b>${why}</b> Mándasela por WhatsApp a quien organiza el pedido y la apunta a mano.</p><div class="row"><a class="btn" href="https://wa.me/?text=${encodeURIComponent(lastMsg)}" target="_blank" rel="noopener">Abrir WhatsApp</a><button class="btn ghost" type="button" data-act="copy">Copiar mensaje</button><button class="btn ghost" type="submit">Reintentar</button></div><pre class="msg">${esc(lastMsg)}</pre>`);
+  }
+});
+const flash=(b,t)=>{const o=b.textContent;b.textContent=t;setTimeout(()=>{b.textContent=o},1600)};
+$("#res").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
+  if(a==="pick"){hideRes();few=false;$("#fsI").scrollIntoView({block:"start",behavior:"smooth"})}
+  if(a==="again"){st.i=[];$("#no").value="";hideRes();draw();$("#fsI").scrollIntoView({block:"start",behavior:"smooth"})}
+  if(a==="copy"){try{await navigator.clipboard.writeText(lastMsg);flash(b,"Copiado")}catch{flash(b,"Cópialo a mano de abajo")}}
+});
+
+const fmt=t=>{if(!t)return"";const d=new Date(t),now=new Date(),hm=d.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"});return d.toDateString()===now.toDateString()?`Hoy, ${hm}`:`${d.getDate()}/${d.getMonth()+1}, ${hm}`};
+const promoTxt=n=>{if(!n)return"Faltan 3 para la promo 3x1";const f=Math.floor(n/3),r=n%3,p=[];if(f)p.push(`${f} ${f>1?"promos 3x1 completas":"promo 3x1 completa"}`);if(r)p.push(`${3-r>1?"faltan":"falta"} ${3-r} para ${f?"otra":"la promo 3x1"}`);const t=p.join(" · ");return t[0].toUpperCase()+t.slice(1)};
+const card=(o,ix)=>`<article class="card"><svg viewBox="20 20 380 380" role="img" aria-label="${esc(`Pizza de ${o.n}: ${oIng(o)}`)}">${pizza(o,"c"+ix,null,false)}</svg><div><h3>${esc(o.n||"Sin nombre")}${o.id&&mine.includes(o.id)?'<span class="chip">Tuya</span>':""}</h3><p class="ci">${esc(oIng(o))}</p><p class="cs">${esc(oLine(o))}</p>${o.no?`<p class="cn">${esc(o.no)}</p>`:""}<p class="cm">${esc(fmt(o.t))}</p></div></article>`;
+function renderList(){
+  const n=orders.length;
+  $("#nPz").textContent=n;$("#pzW").textContent=n===1?"pizza":"pizzas";$("#promo").textContent=promoTxt(n);
+  $("#lst").hidden=n>0;
+  if(!n)$("#lst").textContent="Aún no hay ninguna pizza. La primera que se envíe aparece aquí.";
+  $("#cards").innerHTML=orders.map(card).join("");
+  $("#cpAll").hidden=!n;
+}
+const off=t=>{$("#lst").hidden=false;$("#lst").textContent=t};
+async function load(){
+  if(!API){off("La lista todavía no está conectada a la hoja de Google.");return}
+  if(busy)return;busy=true;
+  try{
+    const r=await fetch(API+(API.includes("?")?"&":"?")+"t="+Date.now());
+    const j=await r.json();
+    if(!j||!j.ok||!Array.isArray(j.pedidos))throw new Error("respuesta");
+    const raw=JSON.stringify(j.pedidos);
+    if(raw!==lastRaw){lastRaw=raw;orders=j.pedidos.map(fromRow).filter(Boolean).sort((a,b)=>a.t-b.t);renderList()}
+  }catch{if(!orders.length)off("No se ha podido cargar la lista ahora mismo. Tu pizza la puedes enviar igual.")}
+  finally{busy=false}
+}
+$("#cpAll").addEventListener("click",async()=>{
+  const t=`Pedido de pizzas (${orders.length})\n\n`+orders.map((o,i)=>`${i+1}. ${o.n}: ${o.x.s}, masa ${o.x.m}, ${oSal(o)}. ${oIng(o)}.${o.no?` Nota: ${o.no}`:""}`).join("\n");
+  try{await navigator.clipboard.writeText(t);flash($("#cpAll"),"Copiado")}catch{const x=$("#cpBox");x.hidden=false;x.value=t;x.focus();x.select()}
+});
+
+draw();
+load();
+setInterval(()=>{if(!document.hidden)load()},20000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
+}
+</script>
+</body>
+</html>
