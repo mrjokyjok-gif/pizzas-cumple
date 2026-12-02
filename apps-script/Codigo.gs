@@ -82,3 +82,8 @@ function doPost(e) {
   }
   return json_({ ok: true });
 }
+
+// Ejecuta esta función una vez desde el editor para crear la pestaña Pedidos y dar permisos.
+function preparar() {
+  hoja_();
+}
