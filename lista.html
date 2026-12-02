@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#d2291c">
+<meta name="robots" content="noindex,nofollow">
+<title>Lista de pizzas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Lilita+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs id="sym"></defs></svg>
+<header class="top band">
+  <div class="wrap top-in">
+    <div>
+      <h1>Pizzas del cumple</h1>
+      <p class="lede">Todas medianas, hasta 2 ingredientes cada una. Esta lista se actualiza sola.</p>
+    </div>
+    <div class="meter" aria-live="polite">
+      <div class="meter-n"><b id="nPz">0</b><span>de <span id="goal">18</span> pizzas</span></div>
+      <div class="track"><i id="fill"></i></div>
+      <small id="left">Faltan 18</small>
+    </div>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap">
+    <div class="gate" id="gate" hidden>
+      <h2>Clave de la lista</h2>
+      <p>Esta lista es solo para quien organiza. Escribe la clave una vez y este móvil la recordará.</p>
+      <form id="gf"><input class="in" id="key" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Clave"><button class="btn" type="submit">Entrar</button></form>
+      <p class="err" id="gErr" hidden>Esa clave no es correcta.</p>
+    </div>
+
+    <div class="wrap" id="app" hidden>
+      <div class="lh"><h2>Para la tienda</h2><button class="btn" id="cp" type="button">Copiar pedido</button></div>
+      <p class="state" id="lst">Cargando la lista…</p>
+      <div class="combos" id="combos"></div>
+      <textarea class="in" id="cpBox" rows="8" readonly hidden aria-label="Pedido para copiar"></textarea>
+      <div class="lh"><h2>Quién pide qué</h2><span class="state" id="upd"></span></div>
+      <div class="cards" id="cards"></div>
+      <p class="state">Página para pedir: <a href="./">abrir</a>. Para quitar una pizza pulsa «Quitar» dos veces; también puedes borrar su fila en la hoja de Google.</p>
+    </div>
+  </div>
+</main>
+
+<script src="pizza.js"></script>
+<script>
+{
+const {esc,idsOf,pizza,post}=PZ;
+const GOAL=18;
+const $=s=>document.querySelector(s);
+let key="",pizzas=[],lastRaw="",busy=false;
+try{key=localStorage.getItem("pz-clave")||""}catch{}
+const hk=location.hash.match(/^#clave=([A-Za-z0-9]{4,40})$/);
+if(hk){key=hk[1];try{localStorage.setItem("pz-clave",key)}catch{}history.replaceState(null,"",location.pathname+location.search)}
+$("#goal").textContent=GOAL;
+
+const hm=d=>d.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"});
+const fmt=t=>{if(!t)return"";const d=new Date(t),now=new Date();return d.toDateString()===now.toDateString()?`Hoy, ${hm(d)}`:`${d.getDate()}/${d.getMonth()+1}, ${hm(d)}`};
+const label=o=>o.i.length?o.i.join(" + "):"Solo tomate y mozzarella";
+const clean=p=>p&&typeof p==="object"?{n:String(p.n??"").slice(0,40),i:Array.isArray(p.i)?p.i.slice(0,2).map(v=>String(v).trim().slice(0,40)).filter(Boolean):[],t:Number(p.t)||0,id:String(p.id??"").slice(0,24)}:null;
+
+function combos(){
+  const m=new Map();
+  for(const o of pizzas){
+    const parts=[...o.i].sort((a,b)=>a.localeCompare(b,"es"));
+    const k=parts.join(" + ").toLowerCase();
+    if(!m.has(k))m.set(k,{label:parts.length?parts.join(" + "):"Solo tomate y mozzarella",names:[]});
+    m.get(k).names.push(o.n||"Sin nombre");
+  }
+  return[...m.values()].sort((a,b)=>b.names.length-a.names.length||a.label.localeCompare(b.label,"es"));
+}
+
+function render(){
+  const n=pizzas.length;
+  $("#nPz").textContent=n;
+  $("#fill").style.width=Math.min(100,n/GOAL*100)+"%";
+  $("#left").textContent=n<GOAL?`${GOAL-n===1?"Falta 1":`Faltan ${GOAL-n}`}`:n===GOAL?`¡Ya están las ${GOAL}!`:`Te pasas por ${n-GOAL}`;
+  $("#lst").hidden=n>0;
+  $("#lst").textContent="Todavía no ha llegado ninguna pizza.";
+  $("#cp").hidden=!n;
+  $("#combos").innerHTML=combos().map(c=>`<div class="combo"><b>${c.names.length}×</b><span>${esc(c.label)}</span><small>${esc(c.names.join(", "))}</small></div>`).join("");
+  $("#cards").innerHTML=pizzas.map((o,ix)=>`<article class="card"><svg viewBox="20 20 380 380" role="img" aria-label="${esc(`Pizza de ${o.n}: ${label(o)}`)}">${pizza(idsOf(o.i),"c"+ix,null,false)}</svg><div><h3>${esc(o.n||"Sin nombre")}</h3><p class="ci">${esc(label(o))}</p><p class="cm">${esc(fmt(o.t))}</p></div>${o.id?`<button class="del" type="button" data-id="${esc(o.id)}">Quitar</button>`:""}</article>`).join("");
+}
+
+function gate(err){$("#gate").hidden=false;$("#app").hidden=true;$("#gErr").hidden=!err;$("#key").value="";}
+async function load(){
+  if(!key){gate(false);return}
+  if(busy)return;busy=true;
+  try{
+    const j=await post({accion:"lista",clave:key});
+    if(!j.ok&&j.error==="clave"){key="";try{localStorage.removeItem("pz-clave")}catch{}gate(true);return}
+    if(!j.ok||!Array.isArray(j.pizzas))throw new Error("respuesta");
+    $("#gate").hidden=true;$("#app").hidden=false;
+    const raw=JSON.stringify(j.pizzas);
+    if(raw!==lastRaw){lastRaw=raw;pizzas=j.pizzas.map(clean).filter(Boolean).sort((a,b)=>a.t-b.t);render()}
+    $("#upd").textContent=`Actualizado a las ${hm(new Date())}`;
+  }catch{
+    $("#gate").hidden=true;$("#app").hidden=false;
+    if(!lastRaw){$("#lst").hidden=false;$("#lst").textContent="No se ha podido cargar la lista. Lo vuelvo a intentar en unos segundos."}
+    $("#upd").textContent="Sin conexión con la hoja ahora mismo";
+  }finally{busy=false}
+}
+
+$("#gf").addEventListener("submit",e=>{
+  e.preventDefault();
+  const v=$("#key").value.trim();if(!v)return;
+  key=v;try{localStorage.setItem("pz-clave",key)}catch{}
+  $("#gErr").hidden=true;load();
+});
+$("#cards").addEventListener("click",async e=>{
+  const b=e.target.closest(".del");if(!b)return;
+  if(!b.classList.contains("sure")){b.classList.add("sure");b.textContent="¿Seguro?";setTimeout(()=>{if(b.isConnected&&!b.disabled){b.classList.remove("sure");b.textContent="Quitar"}},3000);return}
+  b.disabled=true;b.textContent="Quitando…";
+  try{const j=await post({accion:"borrar",clave:key,id:b.dataset.id});if(!j.ok)throw 0;lastRaw="";await load()}
+  catch{b.disabled=false;b.classList.remove("sure");b.textContent="No se pudo"}
+});
+$("#cp").addEventListener("click",async()=>{
+  const t=`Pedido: ${pizzas.length} pizzas medianas\n\n`+combos().map(c=>`${c.names.length} × ${c.label}`).join("\n")+`\n\nPor persona:\n`+pizzas.map((o,i)=>`${i+1}. ${o.n}: ${label(o)}`).join("\n");
+  const b=$("#cp");
+  try{await navigator.clipboard.writeText(t);b.textContent="Copiado";setTimeout(()=>{b.textContent="Copiar pedido"},1600)}
+  catch{const x=$("#cpBox");x.hidden=false;x.value=t;x.focus();x.select()}
+});
+
+load();
+setInterval(()=>{if(!document.hidden&&key)load()},20000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&key)load()});
+}
+</script>
+</body>
+</html>

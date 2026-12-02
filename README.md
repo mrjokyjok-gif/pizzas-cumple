@@ -1,23 +1,30 @@
-# Pizzas del 3x1
+# Pizzas del cumple
 
-Página para que cada amigo elija su pizza (tamaño, masa, salsa y 2 ingredientes) y la envíe a una lista común. Los pedidos se guardan en una hoja de Google.
+Dos páginas:
+
+- `index.html`: cada amigo pone su nombre y elige hasta 2 ingredientes. Todas las pizzas son medianas, con tomate y mozzarella. No ve la lista de los demás.
+- `lista.html`: la lista de pizzas enviadas, con nombres, el recuento sobre 18 y el pedido agrupado para la tienda. Pide una clave.
+
+Las pizzas se guardan en la pestaña **Pizzas** de una hoja de Google, a través de un script de Apps Script publicado como aplicación web.
 
 ## Conectar la hoja de Google
 
-1. Crea una hoja de cálculo nueva en Google Sheets.
-2. Menú **Extensiones > Apps Script**. Borra lo que haya y pega el contenido de `apps-script/Codigo.gs`. Guarda.
-3. **Implementar > Nueva implementación**. En el engranaje elige **Aplicación web**.
-   - Ejecutar como: **Yo**
-   - Quién tiene acceso: **Cualquier usuario**
-4. Pulsa **Implementar** y autoriza el acceso con tu cuenta.
-5. Copia la **URL de la aplicación web** (termina en `/exec`) y ponla en `index.html`, en la línea `const API="";`.
+1. Crea una hoja de cálculo en Google Sheets.
+2. Menú **Extensiones > Apps Script**. Borra lo que haya, pega el contenido de `apps-script/Codigo.gs` y guarda.
+3. Ejecuta la función `preparar` una vez. Crea la pestaña y una clave, y la muestra en el registro. También puedes poner tú la clave en **Configuración del proyecto > Propiedades de script**, con el nombre `CLAVE`.
+4. **Implementar > Nueva implementación > Aplicación web**, con Ejecutar como **Yo** y acceso **Cualquier usuario**. Autoriza con tu cuenta.
+5. Copia la URL que termina en `/exec` y ponla en `pizza.js`, en `const API=`.
 
-Si cambias el script más adelante: **Implementar > Gestionar implementaciones > Editar > Nueva versión**, para que la misma URL use el código nuevo.
+Si cambias el script: **Implementar > Gestionar implementaciones > Editar > Versión nueva**, así la misma URL usa el código nuevo.
 
-## Publicar en GitHub Pages
+## Ver la lista
 
-En el repositorio: **Settings > Pages > Build and deployment**, origen **Deploy from a branch**, rama `main`, carpeta `/ (root)`. La página queda en `https://<usuario>.github.io/<repositorio>/`.
+Abre `lista.html#clave=TU_CLAVE` una vez. El móvil recuerda la clave y la quita de la dirección. La clave no está en este repositorio.
 
 ## Quitar una pizza
 
-Borra su fila en la pestaña **Pedidos** de la hoja.
+En `lista.html`, pulsa **Quitar** dos veces. También vale borrar su fila en la hoja.
+
+## Publicar en GitHub Pages
+
+En el repositorio: **Settings > Pages**, origen **Deploy from a branch**, rama `main`, carpeta `/ (root)`.

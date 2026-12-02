@@ -1,0 +1,116 @@
+/* VOICE everyday occasion: a birthday pizza order among friends
+   IDEA the pizzeria counter: the pizza on a wooden peel and the paper order ticket
+   PICTURE the live pizza seen from above; toppings drop onto it as they are picked
+   COLOUR tomato-red field, white ground, cheese yellow for picks, crust-brown ink
+   TYPE Lilita One + Figtree
+   LAYOUT phone first: title, pizza, name, toppings, sticky send bar; laptop: red stage column left, form right */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#160e0c);--ink:light-dark(#2a1410,#f6ebe5);--mut:light-dark(#76564d,#c3a69b);--red:light-dark(#d2291c,#9c1d14);--redk:light-dark(#a91d12,#7a140d);--redt:light-dark(#d2291c,#ff7466);--tile:light-dark(#fbf2ee,#231714);--line:light-dark(#ecd8d0,#3b2723);--tint:light-dark(#fff0e8,#1e1311);--card:light-dark(#ffffff,#271a17);--chz:#ffc83d;--dk:#2a1410;--paper:#fffdf7;--ok:light-dark(#1f7a35,#7fd68f);--bad:light-dark(#b3261e,#ff8a80)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:16px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Figtree",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Lilita One","Figtree",system-ui,sans-serif;font-weight:400;line-height:1.05;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(34px,5vw,54px);text-wrap:balance}
+h2{font-size:clamp(26px,3.4vw,36px)}
+button,input{font:inherit}
+:focus-visible{outline:3px solid #ffb000;outline-offset:2px}
+.band{padding:clamp(20px,4vw,48px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto;display:grid;gap:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border:0;border-radius:14px;background:var(--red);color:#fff;font:800 16px/1 "Figtree",system-ui,sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap;touch-action:manipulation}
+.btn:hover{background:var(--redk)}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn.ghost:hover{border-color:var(--ink)}
+.btn[disabled]{opacity:.6;cursor:wait}
+.btn.done{opacity:1;background:var(--ok);cursor:default}
+.in{width:100%;font-size:16px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.in:focus{border-color:var(--mut)}
+.h{display:flex;gap:10px;align-items:baseline;width:100%;font-weight:800;font-size:18px;margin:0 0 10px;padding:0}
+.hint{margin:0;color:var(--mut);font-size:14px}
+.hint.warn{color:var(--bad);font-weight:700}
+.err{color:var(--bad);margin:6px 0 0;font-size:15px;font-weight:600}
+.state{margin:0;color:var(--mut)}
+.state a{color:var(--redt);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+
+/* order page */
+.app{display:grid}
+.stage{background:var(--red);color:#fff}
+.stage-in{padding:22px max(4vw,16px) 20px;display:grid;gap:12px}
+.lede{margin:0;max-width:34em;color:#fff4f0}
+.pz{display:block;width:min(76vw,300px);aspect-ratio:1;justify-self:center}
+.ticket{display:none;position:relative;justify-self:center;width:min(100%,460px);background:var(--paper);color:var(--dk);padding:14px 18px 12px;border-radius:6px 6px 0 0;margin-bottom:8px}
+.ticket::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:8px;background:conic-gradient(from -45deg at 50% 100%,var(--paper) 90deg,#0000 0) 0 0/16px 8px repeat-x}
+.tk-n{font:24px/1.1 "Lilita One","Figtree",sans-serif}
+.tk-l{font-size:14px;color:#6b4c44;margin-top:2px}
+.tk-i{font-weight:800;font-size:17px;margin-top:6px;padding-top:6px;border-top:1px dashed #d9c3b8}
+.panel{padding:20px max(4vw,16px) 0;display:grid;gap:22px;align-content:start}
+fieldset{border:0;margin:0;padding:0}
+.cnt{margin-left:auto;font-weight:700;font-size:15px;color:var(--mut);white-space:nowrap}
+.cnt.full{color:var(--ink)}
+.grp{margin:16px 0 8px;font-size:14px;font-weight:700;color:var(--mut)}
+.tiles{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+.ing{position:relative;display:grid;justify-items:center;align-content:start;gap:5px;padding:10px 4px 9px;min-height:88px;border:2px solid var(--line);border-radius:14px;background:var(--tile);color:var(--ink);font:600 14px/1.15 "Figtree",system-ui,sans-serif;text-align:center;cursor:pointer;transition:opacity .15s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.ing svg{width:38px;height:38px;overflow:visible}
+.ing[aria-pressed=true]{background:var(--chz);border-color:var(--dk);color:var(--dk)}
+.num{position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;background:var(--dk);color:#fff;font-size:13px;display:grid;place-items:center}
+.full .ing:not([aria-pressed=true]){opacity:.45}
+.res{border:2px solid var(--line);border-radius:16px;padding:16px;background:var(--tint);display:grid;gap:12px}
+.res p{margin:0}
+.res .ok{color:var(--ok)}
+.msg{margin:0;padding:12px;border-radius:10px;background:var(--card);border:1px dashed var(--line);font:14px/1.45 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.bar{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;gap:12px;margin:0 calc(-1 * max(4vw,16px));padding:10px max(4vw,16px) calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:2px solid var(--line)}
+#mini{width:50px;height:50px;flex:none}
+.bar-t{flex:1;display:grid;line-height:1.25}
+.bar-t b{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-t span{font-size:14px;color:var(--mut)}
+.foot{margin:0;padding:18px max(4vw,16px) 28px;font-size:14px;color:var(--mut)}
+@media(hover:hover){.ing:hover{border-color:var(--mut)}}
+@media(min-width:760px){
+  .app{grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr)}
+  .stage-in{position:sticky;top:0;min-height:100svh;align-content:start;padding:clamp(24px,4vw,44px) max(4vw,16px) 32px;gap:16px}
+  .pz{width:min(100%,440px,56svh)}
+  .ticket{display:block}
+  .panel{padding:clamp(20px,3.5vw,40px) max(4vw,16px) 0;gap:26px}
+  .tiles{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+  .ing{min-height:92px}
+  .ing svg{width:40px;height:40px}
+  #mini{display:none}
+}
+
+/* list page */
+.top{background:var(--red);color:#fff}
+.top-in{display:grid;gap:16px;align-items:end}
+.top .lede{font-size:15px}
+.meter{display:grid;gap:6px;max-width:420px}
+.meter-n{display:flex;align-items:baseline;gap:8px;font-weight:700}
+.meter-n b{font:clamp(44px,8vw,64px)/1 "Lilita One","Figtree",sans-serif}
+.track{height:14px;border-radius:999px;background:rgba(0,0,0,.28);overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--chz);border-radius:999px;transition:width .4s}
+.meter small{font-size:14px;color:#fff4f0}
+.lh{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.lh .btn{margin-left:auto}
+.combos{display:grid;gap:8px}
+.combo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:baseline;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.combo b{font:26px/1 "Lilita One","Figtree",sans-serif;color:var(--redt);white-space:nowrap;grid-row:span 2}
+.combo span{font-weight:700}
+.combo small{color:var(--mut);font-size:14px}
+.cards{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}
+.card{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.card svg{width:72px;height:72px}
+.card h3{font-size:21px}
+.card p{margin:3px 0 0}
+.ci{font-weight:700}
+.cm{font-size:14px;color:var(--mut)}
+.del{align-self:start;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--mut);font:600 14px "Figtree",sans-serif;cursor:pointer}
+.del.sure{background:var(--bad);border-color:var(--bad);color:#fff}
+.gate{max-width:440px;display:grid;gap:12px;padding:20px;border:2px solid var(--line);border-radius:18px;background:var(--card)}
+.gate p{margin:0;color:var(--mut)}
+.gate form{display:flex;gap:8px}
+.gate .in{flex:1}
+@media(min-width:760px){.top-in{grid-template-columns:minmax(0,1fr) minmax(280px,420px)}.combos{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}}
+
+.drop{animation:drop .5s cubic-bezier(.2,.9,.3,1.25) both;transform-box:fill-box;transform-origin:center}
+@keyframes drop{from{opacity:0;transform:translateY(-22px) scale(1.6)}to{opacity:1;transform:none}}
+.shake{animation:shk .4s}
+@keyframes shk{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+@media(prefers-reduced-motion:reduce){.drop,.shake{animation:none!important}.track i{transition:none}}

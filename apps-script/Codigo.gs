@@ -1,10 +1,11 @@
-// Pizzas del 3x1: guarda en esta hoja las pizzas que se envían desde la página.
-// Pega este código en Extensiones > Apps Script de tu hoja de Google y publícalo
-// como aplicación web (Ejecutar como: Yo · Quién tiene acceso: Cualquier usuario).
+// Pizzas del cumple: guarda en esta hoja las pizzas que se envían desde la página.
+// Publicado como aplicación web (Ejecutar como: Yo · Quién tiene acceso: Cualquier usuario).
+// La lista solo se puede leer o borrar con la clave guardada en las propiedades del script (CLAVE).
+// Ejecuta preparar() una vez desde el editor: crea la pestaña y la clave, y la muestra en el registro.
 
-const HOJA = 'Pedidos';
-const CABECERA = ['Fecha', 'Nombre', 'Tamaño', 'Masa', 'Salsa', 'Ingrediente 1', 'Ingrediente 2', 'Nota', 'Id'];
-const MAX_FILAS = 300;
+const HOJA = 'Pizzas';
+const CABECERA = ['Fecha', 'Nombre', 'Ingrediente 1', 'Ingrediente 2', 'Id'];
+const MAX_FILAS = 200;
 
 function hoja_() {
   const libro = SpreadsheetApp.getActiveSpreadsheet();
@@ -29,27 +30,15 @@ function texto_(valor, max) {
   return s;
 }
 
-// La página pide la lista.
-function doGet() {
-  const hoja = hoja_();
-  const n = hoja.getLastRow() - 1;
-  const filas = n > 0 ? hoja.getRange(2, 1, n, CABECERA.length).getValues() : [];
-  const pedidos = filas
-    .filter(f => String(f[1]).trim() !== '')
-    .map(f => ({
-      t: f[0] instanceof Date ? f[0].getTime() : 0,
-      n: String(f[1]),
-      s: String(f[2]),
-      m: String(f[3]),
-      sa: String(f[4]),
-      i: [f[5], f[6]].map(String).filter(x => x.trim() !== ''),
-      no: String(f[7]),
-      id: String(f[8])
-    }));
-  return json_({ ok: true, pedidos: pedidos });
+function clave_() {
+  return PropertiesService.getScriptProperties().getProperty('CLAVE') || '';
 }
 
-// La página envía una pizza.
+// Nada público por GET: la lista se pide por POST con la clave.
+function doGet() {
+  return json_({ ok: true });
+}
+
 function doPost(e) {
   let d;
   try {
@@ -57,33 +46,70 @@ function doPost(e) {
   } catch (err) {
     return json_({ ok: false, error: 'formato' });
   }
+  const accion = String(d.accion || 'enviar');
+  if (accion === 'lista' || accion === 'borrar') {
+    const clave = clave_();
+    if (!clave || String(d.clave || '') !== clave) return json_({ ok: false, error: 'clave' });
+    return json_(accion === 'lista' ? { ok: true, pizzas: lista_() } : borrar_(String(d.id || '')));
+  }
+  return json_(enviar_(d));
+}
+
+function enviar_(d) {
   const nombre = texto_(d.n, 40);
-  if (!nombre) return json_({ ok: false, error: 'nombre' });
+  if (!nombre) return { ok: false, error: 'nombre' };
   const ing = Array.isArray(d.i) ? d.i.slice(0, 2) : [];
   const id = String(d.k == null ? '' : d.k).replace(/[^a-z0-9]/g, '').slice(0, 24);
-
   const cerrojo = LockService.getScriptLock();
   cerrojo.waitLock(10000);
   try {
     const hoja = hoja_();
-    if (hoja.getLastRow() > MAX_FILAS) return json_({ ok: false, error: 'lleno' });
+    if (hoja.getLastRow() > MAX_FILAS) return { ok: false, error: 'lleno' };
     if (id && hoja.getLastRow() > 1) {
-      const ids = hoja.getRange(2, 9, hoja.getLastRow() - 1, 1).getValues().map(f => String(f[0]));
-      if (ids.indexOf(id) >= 0) return json_({ ok: true, repetido: true });
+      const ids = hoja.getRange(2, 5, hoja.getLastRow() - 1, 1).getValues().map(f => String(f[0]));
+      if (ids.indexOf(id) >= 0) return { ok: true, repetido: true };
     }
-    hoja.appendRow([
-      new Date(), nombre,
-      texto_(d.s, 30), texto_(d.m, 30), texto_(d.sa, 30),
-      texto_(ing[0], 40), texto_(ing[1], 40),
-      texto_(d.no, 140), id
-    ]);
+    hoja.appendRow([new Date(), nombre, texto_(ing[0], 40), texto_(ing[1], 40), id]);
   } finally {
     cerrojo.releaseLock();
   }
-  return json_({ ok: true });
+  return { ok: true };
 }
 
-// Ejecuta esta función una vez desde el editor para crear la pestaña Pedidos y dar permisos.
+function lista_() {
+  const hoja = hoja_();
+  const n = hoja.getLastRow() - 1;
+  const filas = n > 0 ? hoja.getRange(2, 1, n, CABECERA.length).getValues() : [];
+  return filas
+    .filter(f => String(f[1]).trim() !== '')
+    .map(f => ({
+      t: f[0] instanceof Date ? f[0].getTime() : 0,
+      n: String(f[1]),
+      i: [f[2], f[3]].map(String).filter(x => x.trim() !== ''),
+      id: String(f[4])
+    }));
+}
+
+function borrar_(id) {
+  if (!id) return { ok: false, error: 'id' };
+  const cerrojo = LockService.getScriptLock();
+  cerrojo.waitLock(10000);
+  try {
+    const hoja = hoja_();
+    const n = hoja.getLastRow() - 1;
+    if (n < 1) return { ok: true };
+    const ids = hoja.getRange(2, 5, n, 1).getValues().map(f => String(f[0]));
+    const fila = ids.indexOf(id);
+    if (fila >= 0) hoja.deleteRow(fila + 2);
+  } finally {
+    cerrojo.releaseLock();
+  }
+  return { ok: true };
+}
+
 function preparar() {
   hoja_();
+  const props = PropertiesService.getScriptProperties();
+  if (!props.getProperty('CLAVE')) props.setProperty('CLAVE', Utilities.getUuid().replace(/-/g, '').slice(0, 10));
+  Logger.log('Clave de la lista: ' + props.getProperty('CLAVE'));
 }
