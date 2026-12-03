@@ -18,9 +18,11 @@
 <main class="app">
   <section class="stage">
     <div class="stage-in">
-      <h1>Elige tu pizza</h1>
-      <p class="lede">El sábado pido pizzas para mi cumple. Pon tu nombre y elige hasta 2 ingredientes. Todas son medianas, con tomate y mozzarella de base.</p>
-      <svg class="pz" id="pz" viewBox="-12 -12 444 444" role="img" aria-label="Pizza de tomate y mozzarella"></svg>
+      <div class="intro">
+        <h1>Elige tu pizza</h1>
+        <p class="lede">El sábado pido pizzas para mi cumple. Pon tu nombre y elige hasta 2 ingredientes. Todas son medianas, con tomate y mozzarella de base.</p>
+      </div>
+      <div class="pzbox"><svg class="pz" id="pz" viewBox="-12 -12 444 444" role="img" aria-label="Pizza de tomate y mozzarella"></svg></div>
       <div class="ticket" aria-live="polite">
         <div class="tk-n" id="tkN">Tu pizza</div>
         <div class="tk-l">Mediana · tomate y mozzarella</div>
@@ -42,7 +44,6 @@
     </fieldset>
     <div class="res" id="res" hidden aria-live="polite"></div>
     <div class="bar">
-      <svg id="mini" viewBox="20 20 380 380" aria-hidden="true"></svg>
       <div class="bar-t"><b id="barN">Tu pizza</b><span id="barI">Elige 2 ingredientes</span></div>
       <button class="btn" id="go" type="submit">Enviar</button>
     </div>
@@ -70,7 +71,6 @@ function draw(anim){
   const n=$("#nm").value.trim(),k=st.i.length;
   $("#pz").innerHTML=pizza(st.i,"s",anim,true);
   $("#pz").setAttribute("aria-label",`Pizza mediana de tomate y mozzarella${k?" con "+st.i.map(id=>NAME[id]).join(" y "):""}`);
-  $("#mini").innerHTML=pizza(st.i,"b",null,false);
   for(const b of document.querySelectorAll(".ing")){const ix=st.i.indexOf(b.dataset.id),nb=b.querySelector(".num");b.setAttribute("aria-pressed",ix>=0);nb.hidden=ix<0;nb.textContent=ix+1}
   $("#gI").classList.toggle("full",k>=2);
   $("#cnt").textContent=`${k} de 2`;$("#cnt").classList.toggle("full",k===2);

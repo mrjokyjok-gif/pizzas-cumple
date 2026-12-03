@@ -20,9 +20,8 @@
       <p class="lede">Todas medianas, hasta 2 ingredientes cada una. Esta lista se actualiza sola.</p>
     </div>
     <div class="meter" aria-live="polite">
-      <div class="meter-n"><b id="nPz">0</b><span>de <span id="goal">18</span> pizzas</span></div>
-      <div class="track"><i id="fill"></i></div>
-      <small id="left">Faltan 18</small>
+      <div class="meter-n"><b id="nPz">0</b><span id="nLab">pizzas</span></div>
+      <small id="left">Todavía no ha llegado ninguna</small>
     </div>
   </div>
 </header>
@@ -52,13 +51,11 @@
 <script>
 {
 const {esc,idsOf,pizza,post}=PZ;
-const GOAL=18;
 const $=s=>document.querySelector(s);
 let key="",pizzas=[],lastRaw="",busy=false;
 try{key=localStorage.getItem("pz-clave")||""}catch{}
 const hk=location.hash.match(/^#clave=([A-Za-z0-9]{4,40})$/);
 if(hk){key=hk[1];try{localStorage.setItem("pz-clave",key)}catch{}history.replaceState(null,"",location.pathname+location.search)}
-$("#goal").textContent=GOAL;
 
 const hm=d=>d.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"});
 const fmt=t=>{if(!t)return"";const d=new Date(t),now=new Date();return d.toDateString()===now.toDateString()?`Hoy, ${hm(d)}`:`${d.getDate()}/${d.getMonth()+1}, ${hm(d)}`};
@@ -79,8 +76,9 @@ function combos(){
 function render(){
   const n=pizzas.length;
   $("#nPz").textContent=n;
-  $("#fill").style.width=Math.min(100,n/GOAL*100)+"%";
-  $("#left").textContent=n<GOAL?`${GOAL-n===1?"Falta 1":`Faltan ${GOAL-n}`}`:n===GOAL?`¡Ya están las ${GOAL}!`:`Te pasas por ${n-GOAL}`;
+  const people=new Set(pizzas.map(o=>(o.n||"").trim().toLowerCase())).size;
+  $("#nLab").textContent=n===1?"pizza":"pizzas";
+  $("#left").textContent=!n?"Todavía no ha llegado ninguna":people===n?(n===1?"De 1 persona":"Una por persona"):`De ${people} ${people===1?"persona":"personas"}`;
   $("#lst").hidden=n>0;
   $("#lst").textContent="Todavía no ha llegado ninguna pizza.";
   $("#cp").hidden=!n;
