@@ -37,9 +37,11 @@ button,input{font:inherit}
 .stage,.stage-in{display:contents}
 .stage{color:#fff}
 .intro{display:grid;gap:12px;padding:22px max(4vw,16px) 8px;background:var(--red)}
-.pzbox{position:sticky;top:0;z-index:6;height:34vh;height:34svh;padding:6px 0 10px;background:var(--red);box-shadow:0 10px 14px -12px rgba(0,0,0,.6)}
+/* phone: the stuck pizza box ends in a curved crust edge instead of a straight cut */
+.pzbox{--crust:#e6ab5e;position:sticky;top:0;z-index:6;height:34vh;height:34svh;padding:6px 0 26px;border-radius:0 0 50% 50%/0 0 30px 30px;background:radial-gradient(circle,#a5602a 0 1.2px,#0000 1.8px) 0 0/19px 11px,radial-gradient(circle,#b36b30 0 1px,#0000 1.5px) 7px 3px/29px 7px,radial-gradient(circle,#93521f 0 1.5px,#0000 2.1px) 13px 5px/37px 13px,radial-gradient(circle,#fbe2ad 0 1.1px,#0000 1.7px) 9px 6px/23px 9px,var(--crust);box-shadow:0 3px 0 #b5702f,0 12px 16px -8px rgba(0,0,0,.55)}
+.pzbox::before{content:"";position:absolute;inset:0 0 13px;border-radius:inherit;background:var(--red);box-shadow:0 2px 0 rgba(110,28,10,.45)}
 .lede{margin:0;max-width:34em;color:#fff4f0}
-.pz{display:block;margin:0 auto;height:100%;width:auto;max-width:92vw;aspect-ratio:1}
+.pz{position:relative;display:block;margin:0 auto;height:100%;width:auto;max-width:92vw;aspect-ratio:1}
 #nm,#fsI,#res{scroll-margin-top:calc(34svh + 12px)}
 .ticket{display:none;position:relative;justify-self:center;width:min(100%,460px);background:var(--paper);color:var(--dk);padding:14px 18px 12px;border-radius:6px 6px 0 0;margin-bottom:8px}
 .ticket::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:8px;background:conic-gradient(from -45deg at 50% 100%,var(--paper) 90deg,#0000 0) 0 0/16px 8px repeat-x}
@@ -72,7 +74,8 @@ fieldset{border:0;margin:0;padding:0}
   .stage{display:block;background:var(--red)}
   .stage-in{display:grid;position:sticky;top:0;min-height:100svh;align-content:start;padding:clamp(24px,4vw,44px) max(4vw,16px) 32px;gap:16px}
   .intro{padding:0;background:none}
-  .pzbox{position:static;height:auto;padding:0;background:none;box-shadow:none}
+  .pzbox{position:static;height:auto;padding:0;border-radius:0;background:none;box-shadow:none}
+  .pzbox::before{display:none}
   .pz{width:min(100%,440px,56svh);height:auto;max-width:none}
   #nm,#fsI,#res{scroll-margin-top:16px}
   .ticket{display:block}
