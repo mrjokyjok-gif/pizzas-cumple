@@ -89,14 +89,19 @@ async function post(body) {
   return j && typeof j === "object" ? j : {ok: false};
 }
 
-/* The list of pizzas: shared by lista.html (with the key) and pedidos.html (read only) */
+/* The list of pizzas: shared by lista.html (with the key) and pedidos.html (everyone) */
 const label = o => o.i.length ? o.i.join(" + ") : "Solo tomate y mozzarella";
-const clean = p => p && typeof p === "object" ? {n: String(p.n ?? "").trim().slice(0, 40), i: Array.isArray(p.i) ? p.i.slice(0, 2).map(v => String(v).trim().slice(0, 40)).filter(Boolean) : [], t: Number(p.t) || 0, id: String(p.id ?? "").slice(0, 24)} : null;
+const two = v => Array.isArray(v) ? v.slice(0, 2).map(x => String(x).trim().slice(0, 40)).filter(Boolean) : [];
+const txt = v => String(v ?? "").trim().slice(0, 40);
+const clean = p => p && typeof p === "object" ? {
+  n: txt(p.n), i: two(p.i), t: Number(p.t) || 0, id: String(p.id ?? "").replace(/[^a-z0-9]/g, "").slice(0, 24),
+  h: Array.isArray(p.h) ? p.h.filter(c => c && typeof c === "object").slice(-50).map(c => ({t: Number(c.t) || 0, q: txt(c.q), an: txt(c.an), ai: two(c.ai), dn: txt(c.dn), di: two(c.di)})) : []
+} : null;
 const norm = s => String(s ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/\s+/g, " ").trim();
 const hm = d => d.toLocaleTimeString("es-ES", {hour: "2-digit", minute: "2-digit"});
 const when = t => { const d = new Date(t), now = new Date(); return d.toDateString() === now.toDateString() ? `Hoy, ${hm(d)}` : `${d.getDate()}/${d.getMonth() + 1}, ${hm(d)}`; };
 
-/* Read-only list anyone can see: names and toppings, no ids */
+/* The list anyone can see, with each pizza's change history */
 async function publica() {
   const j = await fetch(API).then(r => r.json());
   if (!j || !j.ok || !Array.isArray(j.pizzas)) throw new Error("lista");
@@ -114,7 +119,17 @@ function combos(list) {
   return [...m.values()].sort((a, b) => b.names.length - a.names.length || a.label.localeCompare(b.label, "es"));
 }
 
-/* Fills the counter, the shop summary (only where the page has #combos) and the cards; extra(o) adds controls to a card (admin only) */
+/* One line per change: when, who, and what went from what to what */
+const change = c => {
+  const p = [];
+  if (c.an !== c.dn) p.push(`nombre «${c.an}» → «${c.dn}»`);
+  if (label({i: c.ai}) !== label({i: c.di})) p.push(`${label({i: c.ai})} → ${label({i: c.di})}`);
+  return p.join("; ") || "sin cambios";
+};
+const histHTML = o => o.h.length ? `<details class="hist"><summary>${o.h.length === 1 ? "Cambiada 1 vez" : `Cambiada ${o.h.length} veces`}</summary><ol>${o.h.map(c => `<li><span>${esc([c.t ? when(c.t) : "", c.q || "Alguien"].filter(Boolean).join(" · "))}</span>${esc(change(c))}</li>`).join("")}</ol></details>` : "";
+const editBtn = o => o.id ? `<button class="cbtn edit" type="button" data-id="${esc(o.id)}">Cambiar</button>` : "";
+
+/* Fills the counter, the shop summary (only where the page has #combos) and the cards; extra(o) adds the card's buttons, and changed pizzas show their history */
 function showList(list, extra) {
   const $ = s => document.querySelector(s), n = list.length, people = new Set(list.map(o => norm(o.n))).size;
   $("#nPz").textContent = n;
@@ -124,8 +139,85 @@ function showList(list, extra) {
   $("#lst").textContent = "Todavía no ha llegado ninguna pizza.";
   const cb = $("#combos");
   if (cb) cb.innerHTML = combos(list).map(c => `<div class="combo"><b>${c.names.length}×</b><span>${esc(c.label)}</span><small>${esc(c.names.join(", "))}</small></div>`).join("");
-  $("#cards").innerHTML = list.map((o, ix) => `<article class="card"><svg viewBox="20 20 380 380" role="img" aria-label="${esc(`Pizza de ${o.n}: ${label(o)}`)}">${pizza(idsOf(o.i), "c" + ix, null, false)}</svg><div><h3>${esc(o.n || "Sin nombre")}</h3><p class="ci">${esc(label(o))}</p>${o.t ? `<p class="cm">${esc(when(o.t))}</p>` : ""}</div>${extra ? extra(o) : ""}</article>`).join("");
+  $("#cards").innerHTML = list.map((o, ix) => `<article class="card"><svg viewBox="20 20 380 380" role="img" aria-label="${esc(`Pizza de ${o.n}: ${label(o)}`)}">${pizza(idsOf(o.i), "c" + ix, null, false)}</svg><div><h3>${esc(o.n || "Sin nombre")}</h3><p class="ci">${esc(label(o))}</p>${o.t ? `<p class="cm">${esc(when(o.t))}</p>` : ""}</div>${extra ? `<div class="acts">${extra(o)}</div>` : ""}${histHTML(o)}</article>`).join("");
 }
 
-return {API, esc, has, ING, GRP, NAME, idsOf, pizza, post, label, clean, norm, hm, publica, combos, showList};
+/* Topping tiles, grouped as on the shop's menu */
+const tilesHTML = () => Object.entries(GRP).map(([g, lab]) => `<p class="grp">${lab}</p><div class="tiles">${ING.filter(x => x[2] === g).map(([id, nm]) => `<button type="button" class="ing" data-id="${id}" aria-pressed="false"><svg viewBox="-16 -16 32 32" aria-hidden="true"><use href="#t-${id}"/></svg><span>${nm}</span><b class="num" hidden></b></button>`).join("")}</div>`).join("");
+
+/* Editor: anyone can fix anyone's pizza; the change goes into its history */
+const HINT = "Hasta 2. Valen todos menos queso de cabra, salmón y panceta.";
+let ed = null, edO = null, edDone = null, edSel = [];
+function edDraw(anim) {
+  const k = edSel.length;
+  ed.querySelector(".ed-pz").innerHTML = pizza(edSel, "e", anim, true);
+  for (const b of ed.querySelectorAll(".ing")) { const ix = edSel.indexOf(b.dataset.id), nb = b.querySelector(".num"); b.setAttribute("aria-pressed", ix >= 0); nb.hidden = ix < 0; nb.textContent = ix + 1; }
+  ed.querySelector(".ed-g").classList.toggle("full", k >= 2);
+  const c = ed.querySelector(".ed-c"); c.textContent = `${k} de 2`; c.classList.toggle("full", k === 2);
+}
+function editorEl() {
+  if (ed) return ed;
+  ed = document.createElement("dialog");
+  ed.className = "ed";
+  ed.setAttribute("aria-labelledby", "edT");
+  ed.innerHTML = `<form class="ed-in" novalidate>
+<div class="ed-top"><svg class="ed-pz" viewBox="-12 -12 444 444" aria-hidden="true"></svg><div><h2 id="edT" tabindex="-1" autofocus>Cambiar pizza</h2><p class="hint">Para corregir un error. El cambio queda apuntado en el historial de la pizza.</p></div></div>
+<div><label class="h" for="edN">Nombre</label><input class="in" id="edN" maxlength="40" autocomplete="off" autocapitalize="words"></div>
+<fieldset><legend class="h">Ingredientes <span class="cnt ed-c">0 de 2</span></legend><p class="hint ed-h">${HINT}</p><div class="ed-g">${tilesHTML()}</div></fieldset>
+<div><label class="h" for="edQ">¿Quién hace el cambio?</label><input class="in" id="edQ" maxlength="40" autocomplete="given-name" autocapitalize="words" placeholder="Tu nombre"></div>
+<p class="err ed-e" hidden></p>
+<div class="ed-bar"><button class="btn ghost ed-x" type="button">Cancelar</button><button class="btn ed-s" type="submit">Guardar cambios</button></div>
+</form>`;
+  document.body.append(ed);
+  ed.querySelector(".ed-g").addEventListener("click", e => {
+    const b = e.target.closest(".ing"); if (!b) return;
+    const id = b.dataset.id, ix = edSel.indexOf(id), h = ed.querySelector(".ed-h");
+    if (ix >= 0) edSel.splice(ix, 1);
+    else if (edSel.length >= 2) { h.textContent = "Ya hay 2. Quita uno para elegir otro."; h.classList.add("warn"); return; }
+    else edSel.push(id);
+    h.textContent = HINT; h.classList.remove("warn");
+    edDraw(ix >= 0 ? null : id);
+  });
+  ed.querySelector(".ed-x").addEventListener("click", () => ed.close());
+  ed.querySelector("form").addEventListener("submit", async e => {
+    e.preventDefault();
+    const nm = ed.querySelector("#edN"), qq = ed.querySelector("#edQ"), er = ed.querySelector(".ed-e"), s = ed.querySelector(".ed-s");
+    const n = nm.value.trim(), q = qq.value.trim();
+    er.hidden = true;
+    if (!n) { er.textContent = "La pizza necesita un nombre."; er.hidden = false; nm.focus(); return; }
+    if (!q) { er.textContent = "Pon tu nombre: queda en el historial quién hizo el cambio."; er.hidden = false; qq.focus(); return; }
+    try { localStorage.setItem("pz-q", q); } catch {}
+    s.disabled = true; s.textContent = "Guardando…";
+    let r; try { r = await post({accion: "editar", id: edO.id, n, i: edSel.map(id => NAME[id]), q}); } catch { r = {ok: false}; }
+    s.disabled = false; s.textContent = "Guardar cambios";
+    if (r.ok) { ed.close(); if (edDone) edDone(); return; }
+    er.textContent = r.error === "no" ? "Esa pizza ya no está en la lista." : "No se ha podido guardar. Prueba otra vez.";
+    er.hidden = false;
+    er.scrollIntoView({block: "nearest"});
+  });
+  return ed;
+}
+function editar(o, done) {
+  editorEl();
+  edO = o; edDone = done; edSel = idsOf(o.i).slice(0, 2);
+  ed.querySelector("#edT").textContent = `Cambiar la pizza de ${o.n}`;
+  ed.querySelector("#edN").value = o.n;
+  let q = ""; try { q = localStorage.getItem("pz-q") || localStorage.getItem("pz-n") || ""; } catch {}
+  ed.querySelector("#edQ").value = q;
+  ed.querySelector(".ed-e").hidden = true;
+  const h = ed.querySelector(".ed-h"); h.textContent = HINT; h.classList.remove("warn");
+  edDraw(null);
+  ed.showModal();
+  ed.scrollTop = 0;
+}
+/* "Cambiar" on any card opens the editor; done() reloads the list */
+function enableEdit(getList, done) {
+  document.querySelector("#cards").addEventListener("click", e => {
+    const b = e.target.closest(".edit"); if (!b) return;
+    const o = getList().find(p => p.id === b.dataset.id);
+    if (o) editar(o, done);
+  });
+}
+
+return {API, esc, has, ING, GRP, NAME, idsOf, pizza, post, label, clean, norm, hm, publica, combos, showList, editBtn, tilesHTML, enableEdit};
 })();

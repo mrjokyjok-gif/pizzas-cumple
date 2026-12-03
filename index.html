@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Lilita+One&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilo.css?v=6">
+<link rel="stylesheet" href="estilo.css?v=7">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs id="sym"></defs></svg>
@@ -50,12 +50,12 @@
     </div>
   </form>
 </main>
-<p class="foot">La lista de pizzas la puede ver todo el grupo. Solo quien organiza puede quitar pizzas.</p>
+<p class="foot">Todo el grupo puede ver la lista y corregir una pizza si se ha enviado mal. Solo quien organiza puede quitar pizzas.</p>
 
-<script src="pizza.js?v=6"></script>
+<script src="pizza.js?v=7"></script>
 <script>
 {
-const {esc,ING,GRP,NAME,pizza,post}=PZ;
+const {esc,NAME,pizza,post,tilesHTML}=PZ;
 const $=s=>document.querySelector(s);
 const st={i:[]};
 let few=false,sent=false,lastMsg="",ya=[];
@@ -76,7 +76,7 @@ async function loadYa(){
   checkDup();
 }
 
-$("#gI").innerHTML=Object.entries(GRP).map(([g,lab])=>`<p class="grp">${lab}</p><div class="tiles">${ING.filter(x=>x[2]===g).map(([id,nm])=>`<button type="button" class="ing" data-id="${id}" aria-pressed="false"><svg viewBox="-16 -16 32 32" aria-hidden="true"><use href="#t-${id}"/></svg><span>${nm}</span><b class="num" hidden></b></button>`).join("")}</div>`).join("");
+$("#gI").innerHTML=tilesHTML();
 
 const ingTxt=i=>i.length?i.map(id=>NAME[id]).join(" + "):"Solo tomate y mozzarella";
 const hideRes=()=>{$("#res").hidden=true;$("#res").dataset.kind=""};
@@ -128,7 +128,7 @@ $("#f").addEventListener("submit",async e=>{
   if(res.ok){
     keepMine(n);loadYa();
     sent=true;go.disabled=true;go.classList.add("done");go.textContent="Enviada";
-    showRes("ok",`<p class="ok"><b>¡Apuntada, ${esc(n)}!</b> Tu pizza ya está en la lista: ${esc(ingTxt(st.i))}.</p><div class="row"><button class="btn ghost" type="button" data-act="again">Pedir otra pizza</button></div>`);
+    showRes("ok",`<p class="ok"><b>¡Apuntada, ${esc(n)}!</b> Tu pizza ya está en la lista: ${esc(ingTxt(st.i))}.</p><p>¿Te has equivocado? Corrígela con «Cambiar» en <a href="pedidos.html">Ver pedidos</a>.</p><div class="row"><button class="btn ghost" type="button" data-act="again">Pedir otra pizza</button></div>`);
   }else{
     lastMsg=`Pizza de ${n}\nMediana: ${ingTxt(st.i)}`;
     const why=res.error==="lleno"?"La lista está llena.":"No se ha podido apuntar.";

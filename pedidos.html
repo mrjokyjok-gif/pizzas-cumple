@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Lilita+One&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilo.css?v=6">
+<link rel="stylesheet" href="estilo.css?v=7">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs id="sym"></defs></svg>
@@ -18,7 +18,7 @@
     <div class="top-t">
       <a class="ver" href="./">← Volver a pedir</a>
       <h1>Pizzas del cumple</h1>
-      <p class="lede">Todas medianas, hasta 2 ingredientes cada una. Esta lista se actualiza sola.</p>
+      <p class="lede">Todas medianas, hasta 2 ingredientes cada una. Si una pizza está mal, pulsa «Cambiar» y corrígela.</p>
     </div>
     <div class="meter" aria-live="polite">
       <div class="meter-n"><b id="nPz">0</b><span id="nLab">pizzas</span></div>
@@ -32,23 +32,23 @@
     <div class="lh"><h2>Quién pide qué</h2><span class="state" id="upd"></span></div>
     <p class="state" id="lst">Cargando la lista…</p>
     <div class="cards" id="cards"></div>
-    <p class="state">Esta lista es solo para mirar: la cambia quien organiza. <a href="./">Volver a pedir</a></p>
+    <p class="state">Cualquiera puede corregir una pizza; cada cambio queda apuntado en su historial, con quién lo hizo. Solo quien organiza puede quitar pizzas. <a href="./">Volver a pedir</a></p>
   </div>
 </main>
 
-<script src="pizza.js?v=6"></script>
+<script src="pizza.js?v=7"></script>
 <script>
 {
-const {hm,publica,showList}=PZ;
+const {hm,publica,showList,editBtn,enableEdit}=PZ;
 const $=s=>document.querySelector(s);
-let lastRaw="",busy=false;
+let lastRaw="",busy=false,list=[];
 
 async function load(){
   if(busy)return;busy=true;
   try{
-    const list=await publica();
-    const raw=JSON.stringify(list);
-    if(raw!==lastRaw){lastRaw=raw;showList(list)}
+    const fresh=await publica();
+    const raw=JSON.stringify(fresh);
+    if(raw!==lastRaw){lastRaw=raw;list=fresh;showList(list,editBtn)}
     $("#upd").textContent=`Actualizado a las ${hm(new Date())}`;
   }catch{
     if(!lastRaw){$("#lst").hidden=false;$("#lst").textContent="No se ha podido cargar la lista. Lo vuelvo a intentar en unos segundos.";$("#left").textContent=""}
@@ -56,6 +56,7 @@ async function load(){
   }finally{busy=false}
 }
 
+enableEdit(()=>list,()=>{lastRaw="";load()});
 load();
 setInterval(()=>{if(!document.hidden)load()},20000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});

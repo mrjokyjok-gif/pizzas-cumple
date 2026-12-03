@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Lilita+One&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilo.css?v=6">
+<link rel="stylesheet" href="estilo.css?v=7">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs id="sym"></defs></svg>
@@ -42,15 +42,15 @@
       <textarea class="in" id="cpBox" rows="8" readonly hidden aria-label="Pedido para copiar"></textarea>
       <div class="lh"><h2>Quién pide qué</h2><span class="state" id="upd"></span></div>
       <div class="cards" id="cards"></div>
-      <p class="state">Página para pedir: <a href="./">abrir</a>. Lo que ven los demás, sin poder cambiar nada: <a href="pedidos.html">pedidos</a>. Para quitar una pizza pulsa «Quitar» dos veces; también puedes borrar su fila en la hoja de Google.</p>
+      <p class="state">Página para pedir: <a href="./">abrir</a>. Lo que ven los demás: <a href="pedidos.html">pedidos</a>, donde cualquiera puede corregir una pizza con «Cambiar» (cada cambio queda en su historial y en la pestaña Historial de la hoja). Quitar solo se puede aquí: pulsa «Quitar» dos veces; también puedes borrar su fila en la hoja de Google.</p>
     </div>
   </div>
 </main>
 
-<script src="pizza.js?v=6"></script>
+<script src="pizza.js?v=7"></script>
 <script>
 {
-const {esc,post,label,clean,hm,combos,showList}=PZ;
+const {esc,post,label,clean,hm,combos,showList,editBtn,enableEdit}=PZ;
 const $=s=>document.querySelector(s);
 let key="",pizzas=[],lastRaw="",busy=false;
 try{key=localStorage.getItem("pz-clave")||""}catch{}
@@ -58,7 +58,7 @@ const hk=location.hash.match(/^#clave=([A-Za-z0-9]{4,40})$/);
 if(hk){key=hk[1];try{localStorage.setItem("pz-clave",key)}catch{}history.replaceState(null,"",location.pathname+location.search)}
 
 function render(){
-  showList(pizzas,o=>o.id?`<button class="del" type="button" data-id="${esc(o.id)}">Quitar</button>`:"");
+  showList(pizzas,o=>o.id?editBtn(o)+`<button class="cbtn del" type="button" data-id="${esc(o.id)}">Quitar</button>`:"");
   $("#cp").hidden=!pizzas.length;
 }
 
@@ -101,6 +101,7 @@ $("#cp").addEventListener("click",async()=>{
   catch{const x=$("#cpBox");x.hidden=false;x.value=t;x.focus();x.select()}
 });
 
+enableEdit(()=>pizzas,()=>{lastRaw="";load()});
 load();
 setInterval(()=>{if(!document.hidden&&key)load()},20000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&key)load()});
