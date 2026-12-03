@@ -1,4 +1,4 @@
-/* Datos y dibujo de las pizzas, compartido por index.html y lista.html */
+/* Datos y dibujo de las pizzas, compartido por index.html, lista.html y pedidos.html */
 window.PZ = (() => {
 /* Dirección de la aplicación web de Google Apps Script (la que termina en /exec). */
 const API = "https://script.google.com/macros/s/AKfycbzaapMIgDdeFwFuDLRMIVzMM4efPMHDUTRi1qp8oExhSHGu7zEx0ZBKSey6bdpGCe-w/exec";
@@ -89,5 +89,42 @@ async function post(body) {
   return j && typeof j === "object" ? j : {ok: false};
 }
 
-return {API, esc, has, ING, GRP, NAME, idsOf, pizza, post};
+/* The list of pizzas: shared by lista.html (with the key) and pedidos.html (read only) */
+const label = o => o.i.length ? o.i.join(" + ") : "Solo tomate y mozzarella";
+const clean = p => p && typeof p === "object" ? {n: String(p.n ?? "").trim().slice(0, 40), i: Array.isArray(p.i) ? p.i.slice(0, 2).map(v => String(v).trim().slice(0, 40)).filter(Boolean) : [], t: Number(p.t) || 0, id: String(p.id ?? "").slice(0, 24)} : null;
+const norm = s => String(s ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/\s+/g, " ").trim();
+const hm = d => d.toLocaleTimeString("es-ES", {hour: "2-digit", minute: "2-digit"});
+const when = t => { const d = new Date(t), now = new Date(); return d.toDateString() === now.toDateString() ? `Hoy, ${hm(d)}` : `${d.getDate()}/${d.getMonth() + 1}, ${hm(d)}`; };
+
+/* Read-only list anyone can see: names and toppings, no ids */
+async function publica() {
+  const j = await fetch(API).then(r => r.json());
+  if (!j || !j.ok || !Array.isArray(j.pizzas)) throw new Error("lista");
+  return j.pizzas.map(clean).filter(Boolean);
+}
+
+/* Identical toppings grouped, most ordered first: what gets read to the shop */
+function combos(list) {
+  const m = new Map();
+  for (const o of list) {
+    const parts = [...o.i].sort((a, b) => a.localeCompare(b, "es")), k = parts.join(" + ").toLowerCase();
+    if (!m.has(k)) m.set(k, {label: parts.length ? parts.join(" + ") : "Solo tomate y mozzarella", names: []});
+    m.get(k).names.push(o.n || "Sin nombre");
+  }
+  return [...m.values()].sort((a, b) => b.names.length - a.names.length || a.label.localeCompare(b.label, "es"));
+}
+
+/* Fills the counter, the summary and the cards; extra(o) adds controls to a card (admin only) */
+function showList(list, extra) {
+  const $ = s => document.querySelector(s), n = list.length, people = new Set(list.map(o => norm(o.n))).size;
+  $("#nPz").textContent = n;
+  $("#nLab").textContent = n === 1 ? "pizza" : "pizzas";
+  $("#left").textContent = !n ? "Todavía no ha llegado ninguna" : people === n ? (n === 1 ? "De 1 persona" : "Una por persona") : `De ${people} ${people === 1 ? "persona" : "personas"}`;
+  $("#lst").hidden = n > 0;
+  $("#lst").textContent = "Todavía no ha llegado ninguna pizza.";
+  $("#combos").innerHTML = combos(list).map(c => `<div class="combo"><b>${c.names.length}×</b><span>${esc(c.label)}</span><small>${esc(c.names.join(", "))}</small></div>`).join("");
+  $("#cards").innerHTML = list.map((o, ix) => `<article class="card"><svg viewBox="20 20 380 380" role="img" aria-label="${esc(`Pizza de ${o.n}: ${label(o)}`)}">${pizza(idsOf(o.i), "c" + ix, null, false)}</svg><div><h3>${esc(o.n || "Sin nombre")}</h3><p class="ci">${esc(label(o))}</p>${o.t ? `<p class="cm">${esc(when(o.t))}</p>` : ""}</div>${extra ? extra(o) : ""}</article>`).join("");
+}
+
+return {API, esc, has, ING, GRP, NAME, idsOf, pizza, post, label, clean, norm, hm, publica, combos, showList};
 })();

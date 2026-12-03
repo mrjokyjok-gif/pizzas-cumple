@@ -42,7 +42,7 @@
       <textarea class="in" id="cpBox" rows="8" readonly hidden aria-label="Pedido para copiar"></textarea>
       <div class="lh"><h2>Quién pide qué</h2><span class="state" id="upd"></span></div>
       <div class="cards" id="cards"></div>
-      <p class="state">Página para pedir: <a href="./">abrir</a>. Para quitar una pizza pulsa «Quitar» dos veces; también puedes borrar su fila en la hoja de Google.</p>
+      <p class="state">Página para pedir: <a href="./">abrir</a>. Lo que ven los demás, sin poder cambiar nada: <a href="pedidos.html">pedidos</a>. Para quitar una pizza pulsa «Quitar» dos veces; también puedes borrar su fila en la hoja de Google.</p>
     </div>
   </div>
 </main>
@@ -50,40 +50,16 @@
 <script src="pizza.js"></script>
 <script>
 {
-const {esc,idsOf,pizza,post}=PZ;
+const {esc,post,label,clean,hm,combos,showList}=PZ;
 const $=s=>document.querySelector(s);
 let key="",pizzas=[],lastRaw="",busy=false;
 try{key=localStorage.getItem("pz-clave")||""}catch{}
 const hk=location.hash.match(/^#clave=([A-Za-z0-9]{4,40})$/);
 if(hk){key=hk[1];try{localStorage.setItem("pz-clave",key)}catch{}history.replaceState(null,"",location.pathname+location.search)}
 
-const hm=d=>d.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"});
-const fmt=t=>{if(!t)return"";const d=new Date(t),now=new Date();return d.toDateString()===now.toDateString()?`Hoy, ${hm(d)}`:`${d.getDate()}/${d.getMonth()+1}, ${hm(d)}`};
-const label=o=>o.i.length?o.i.join(" + "):"Solo tomate y mozzarella";
-const clean=p=>p&&typeof p==="object"?{n:String(p.n??"").slice(0,40),i:Array.isArray(p.i)?p.i.slice(0,2).map(v=>String(v).trim().slice(0,40)).filter(Boolean):[],t:Number(p.t)||0,id:String(p.id??"").slice(0,24)}:null;
-
-function combos(){
-  const m=new Map();
-  for(const o of pizzas){
-    const parts=[...o.i].sort((a,b)=>a.localeCompare(b,"es"));
-    const k=parts.join(" + ").toLowerCase();
-    if(!m.has(k))m.set(k,{label:parts.length?parts.join(" + "):"Solo tomate y mozzarella",names:[]});
-    m.get(k).names.push(o.n||"Sin nombre");
-  }
-  return[...m.values()].sort((a,b)=>b.names.length-a.names.length||a.label.localeCompare(b.label,"es"));
-}
-
 function render(){
-  const n=pizzas.length;
-  $("#nPz").textContent=n;
-  const people=new Set(pizzas.map(o=>(o.n||"").trim().toLowerCase())).size;
-  $("#nLab").textContent=n===1?"pizza":"pizzas";
-  $("#left").textContent=!n?"Todavía no ha llegado ninguna":people===n?(n===1?"De 1 persona":"Una por persona"):`De ${people} ${people===1?"persona":"personas"}`;
-  $("#lst").hidden=n>0;
-  $("#lst").textContent="Todavía no ha llegado ninguna pizza.";
-  $("#cp").hidden=!n;
-  $("#combos").innerHTML=combos().map(c=>`<div class="combo"><b>${c.names.length}×</b><span>${esc(c.label)}</span><small>${esc(c.names.join(", "))}</small></div>`).join("");
-  $("#cards").innerHTML=pizzas.map((o,ix)=>`<article class="card"><svg viewBox="20 20 380 380" role="img" aria-label="${esc(`Pizza de ${o.n}: ${label(o)}`)}">${pizza(idsOf(o.i),"c"+ix,null,false)}</svg><div><h3>${esc(o.n||"Sin nombre")}</h3><p class="ci">${esc(label(o))}</p><p class="cm">${esc(fmt(o.t))}</p></div>${o.id?`<button class="del" type="button" data-id="${esc(o.id)}">Quitar</button>`:""}</article>`).join("");
+  showList(pizzas,o=>o.id?`<button class="del" type="button" data-id="${esc(o.id)}">Quitar</button>`:"");
+  $("#cp").hidden=!pizzas.length;
 }
 
 function gate(err){$("#gate").hidden=false;$("#app").hidden=true;$("#gErr").hidden=!err;$("#key").value="";}
@@ -119,7 +95,7 @@ $("#cards").addEventListener("click",async e=>{
   catch{b.disabled=false;b.classList.remove("sure");b.textContent="No se pudo"}
 });
 $("#cp").addEventListener("click",async()=>{
-  const t=`Pedido: ${pizzas.length} pizzas medianas\n\n`+combos().map(c=>`${c.names.length} × ${c.label}`).join("\n")+`\n\nPor persona:\n`+pizzas.map((o,i)=>`${i+1}. ${o.n}: ${label(o)}`).join("\n");
+  const t=`Pedido: ${pizzas.length} pizzas medianas\n\n`+combos(pizzas).map(c=>`${c.names.length} × ${c.label}`).join("\n")+`\n\nPor persona:\n`+pizzas.map((o,i)=>`${i+1}. ${o.n}: ${label(o)}`).join("\n");
   const b=$("#cp");
   try{await navigator.clipboard.writeText(t);b.textContent="Copiado";setTimeout(()=>{b.textContent="Copiar pedido"},1600)}
   catch{const x=$("#cpBox");x.hidden=false;x.value=t;x.focus();x.select()}
