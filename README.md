@@ -2,7 +2,7 @@
 
 Dos páginas:
 
-- `index.html`: cada amigo pone su nombre y elige hasta 2 ingredientes. Todas las pizzas son medianas, con tomate y mozzarella. No ve la lista de los demás.
+- `index.html`: cada amigo pone su nombre y elige hasta 2 ingredientes. Todas las pizzas son medianas, con tomate y mozzarella. Debajo ve, sin poder cambiarla, la lista de pizzas ya pedidas, y le avisa si su nombre ya está.
 - `lista.html`: la lista de pizzas enviadas, con nombres, el recuento y el pedido agrupado para la tienda. Pide una clave.
 
 Las pizzas se guardan en la pestaña **Pizzas** de una hoja de Google, a través de un script de Apps Script publicado como aplicación web.

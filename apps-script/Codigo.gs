@@ -1,6 +1,7 @@
 // Pizzas del cumple: guarda en esta hoja las pizzas que se envían desde la página.
 // Publicado como aplicación web (Ejecutar como: Yo · Quién tiene acceso: Cualquier usuario).
-// La lista solo se puede leer o borrar con la clave guardada en las propiedades del script (CLAVE).
+// Por GET cualquiera ve la lista en solo lectura (nombre e ingredientes, sin ids).
+// La lista completa y borrar piden la clave guardada en las propiedades del script (CLAVE).
 // Ejecuta preparar() una vez desde el editor: crea la pestaña y la clave, y la muestra en el registro.
 
 const HOJA = 'Pizzas';
@@ -34,9 +35,9 @@ function clave_() {
   return PropertiesService.getScriptProperties().getProperty('CLAVE') || '';
 }
 
-// Nada público por GET: la lista se pide por POST con la clave.
+// Lista pública de solo lectura: nombre e ingredientes, sin ids ni fechas.
 function doGet() {
-  return json_({ ok: true });
+  return json_({ ok: true, pizzas: lista_().map(p => ({ n: p.n, i: p.i })) });
 }
 
 function doPost(e) {

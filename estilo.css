@@ -44,7 +44,7 @@ button,input{font:inherit}
 .pzbox::after,.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:14px;background:var(--specks),var(--crust);box-shadow:0 -2px 0 rgba(110,28,10,.4),0 7px 10px -5px rgba(0,0,0,.55)}
 .lede{margin:0;max-width:34em;color:#fff4f0}
 .pz{position:relative;display:block;margin:0 auto;height:100%;width:auto;max-width:92vw;aspect-ratio:1}
-#nm,#fsI,#res{scroll-margin-top:calc(34svh + 12px)}
+#nm,#fsI,#res,#ya{scroll-margin-top:calc(34svh + 12px)}
 .ticket{display:none;position:relative;justify-self:center;width:min(100%,460px);background:var(--paper);color:var(--dk);padding:14px 18px 12px;border-radius:6px 6px 0 0;margin-bottom:8px}
 .ticket::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:8px;background:conic-gradient(from -45deg at 50% 100%,var(--paper) 90deg,#0000 0) 0 0/16px 8px repeat-x}
 .tk-n{font:24px/1.1 "Lilita One","Figtree",sans-serif}
@@ -61,6 +61,16 @@ fieldset{border:0;margin:0;padding:0}
 .ing[aria-pressed=true]{background:var(--chz);border-color:var(--dk);color:var(--dk)}
 .num{position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;background:var(--dk);color:#fff;font-size:13px;display:grid;place-items:center}
 .full .ing:not([aria-pressed=true]){opacity:.45}
+/* read-only list of pizzas already sent */
+.who{margin-top:8px}
+.who a{color:var(--redt);font-weight:700}
+.dup{margin:8px 0 0;padding:10px 12px;border-radius:12px;border:2px solid var(--chz);background:var(--tint);font-size:15px}
+.ya{display:grid;gap:10px}
+.ya .h{margin:0;font:800 18px/1.3 "Figtree",system-ui,sans-serif;letter-spacing:0}
+.ya-l{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.ya-l li{display:grid;gap:1px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--tile)}
+.ya-l b{font-weight:800;overflow-wrap:anywhere}
+.ya-l span{font-size:14px;color:var(--mut)}
 .res{border:2px solid var(--line);border-radius:16px;padding:16px;background:var(--tint);display:grid;gap:12px}
 .res p{margin:0}
 .res .ok{color:var(--ok)}
@@ -80,7 +90,8 @@ fieldset{border:0;margin:0;padding:0}
   .pzbox{position:static;height:auto;padding:0;background:none}
   .pzbox::after{display:none}
   .pz{width:min(100%,440px,56svh);height:auto;max-width:none}
-  #nm,#fsI,#res{scroll-margin-top:16px}
+  #nm,#fsI,#res,#ya{scroll-margin-top:16px}
+  .ya-l{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
   .ticket{display:block}
   .panel{padding:clamp(20px,3.5vw,40px) max(4vw,16px) 0;gap:26px}
   .tiles{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}

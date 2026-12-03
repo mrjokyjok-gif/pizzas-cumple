@@ -36,6 +36,8 @@
       <label class="h" for="nm">Tu nombre</label>
       <input class="in" id="nm" type="text" maxlength="40" autocomplete="given-name" autocapitalize="words" enterkeyhint="done" placeholder="Cómo te llamas">
       <p class="err" id="nmErr" hidden>Pon tu nombre para saber de quién es la pizza.</p>
+      <p class="dup" id="dup" hidden aria-live="polite"></p>
+      <p class="hint who" id="who" hidden></p>
     </div>
     <fieldset id="fsI">
       <legend class="h">Ingredientes <span class="cnt" id="cnt">0 de 2</span></legend>
@@ -43,13 +45,17 @@
       <div id="gI"></div>
     </fieldset>
     <div class="res" id="res" hidden aria-live="polite"></div>
+    <section class="ya" id="ya" hidden aria-labelledby="yaH">
+      <h2 class="h" id="yaH">Ya pedidas <span class="cnt" id="yaN"></span></h2>
+      <ul class="ya-l" id="yaL"></ul>
+    </section>
     <div class="bar">
       <div class="bar-t"><b id="barN">Tu pizza</b><span id="barI">Elige 2 ingredientes</span></div>
       <button class="btn" id="go" type="submit">Enviar</button>
     </div>
   </form>
 </main>
-<p class="foot">Tu nombre y tu pizza solo los ve quien organiza el pedido.</p>
+<p class="foot">La lista de pizzas la puede ver todo el grupo. Solo quien organiza puede quitar pizzas.</p>
 
 <script src="pizza.js"></script>
 <script>
@@ -57,7 +63,35 @@
 const {esc,ING,GRP,NAME,pizza,post}=PZ;
 const $=s=>document.querySelector(s);
 const st={i:[]};
-let few=false,sent=false,lastMsg="";
+let few=false,sent=false,lastMsg="",ya=[];
+
+// Read-only list of pizzas already sent, so nobody repeats a name
+const norm=s=>String(s??"").normalize("NFD").replace(/\p{M}/gu,"").toLowerCase().replace(/\s+/g," ").trim();
+let mine=new Set();
+try{mine=new Set(JSON.parse(localStorage.getItem("pz-mine")||"[]"))}catch{}
+const keepMine=n=>{mine.add(norm(n));try{localStorage.setItem("pz-mine",JSON.stringify([...mine]))}catch{}};
+function checkDup(){
+  const v=norm($("#nm").value),hit=v&&ya.find(p=>norm(p.n)===v),d=$("#dup");
+  d.hidden=!hit;if(!hit)return;
+  d.innerHTML=mine.has(v)?`Ya tienes una pizza apuntada como <b>${esc(hit.n)}</b>.`:`Ya hay una pizza a nombre de <b>${esc(hit.n)}</b>. Si no eres tú, añade tu apellido o una inicial.`;
+}
+function showYa(){
+  const n=ya.length,names=[...new Map(ya.map(p=>[norm(p.n),p.n])).values()];
+  $("#ya").hidden=!n;
+  $("#yaN").textContent=n===1?"1 pizza":`${n} pizzas`;
+  $("#yaL").innerHTML=ya.map(p=>`<li><b>${esc(p.n)}</b><span>${esc(p.i.length?p.i.join(" + "):"Solo tomate y mozzarella")}</span></li>`).join("");
+  $("#who").hidden=!names.length;
+  $("#who").innerHTML=names.length?`Ya han pedido: ${names.map(esc).join(", ")}. <a href="#ya">Ver sus pizzas</a>`:"";
+  checkDup();
+}
+async function loadYa(){
+  try{
+    const j=await fetch(PZ.API).then(r=>r.json());
+    if(!j.ok||!Array.isArray(j.pizzas))return;
+    ya=j.pizzas.filter(p=>p&&typeof p==="object").map(p=>({n:String(p.n??"").trim().slice(0,40),i:Array.isArray(p.i)?p.i.slice(0,2).map(v=>String(v).trim().slice(0,40)).filter(Boolean):[]})).filter(p=>p.n);
+    showYa();
+  }catch{}
+}
 
 $("#gI").innerHTML=Object.entries(GRP).map(([g,lab])=>`<p class="grp">${lab}</p><div class="tiles">${ING.filter(x=>x[2]===g).map(([id,nm])=>`<button type="button" class="ing" data-id="${id}" aria-pressed="false"><svg viewBox="-16 -16 32 32" aria-hidden="true"><use href="#t-${id}"/></svg><span>${nm}</span><b class="num" hidden></b></button>`).join("")}</div>`).join("");
 
@@ -89,7 +123,7 @@ $("#gI").addEventListener("click",e=>{
   h.textContent="Hasta 2. Valen todos menos queso de cabra, salmón y panceta.";h.classList.remove("warn");
   draw(anim);
 });
-$("#nm").addEventListener("input",()=>{$("#nmErr").hidden=true;try{localStorage.setItem("pz-n",$("#nm").value)}catch{}draw()});
+$("#nm").addEventListener("input",()=>{$("#nmErr").hidden=true;try{localStorage.setItem("pz-n",$("#nm").value)}catch{}draw();checkDup()});
 $("#nm").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("#nm").blur();$("#fsI").scrollIntoView({block:"start",behavior:"smooth"})}});
 try{$("#nm").value=localStorage.getItem("pz-n")||""}catch{}
 
@@ -109,6 +143,7 @@ $("#f").addEventListener("submit",async e=>{
   let res;try{res=await post(o)}catch{res={ok:false}}
   go.disabled=false;go.textContent="Enviar";few=false;
   if(res.ok){
+    keepMine(n);loadYa();
     sent=true;go.disabled=true;go.classList.add("done");go.textContent="Enviada";
     showRes("ok",`<p class="ok"><b>¡Apuntada, ${esc(n)}!</b> Tu pizza ya está en la lista: ${esc(ingTxt(st.i))}.</p><div class="row"><button class="btn ghost" type="button" data-act="again">Pedir otra pizza</button></div>`);
   }else{
@@ -124,6 +159,9 @@ $("#res").addEventListener("click",e=>{
 });
 
 draw();
+loadYa();
+setInterval(()=>{if(!document.hidden)loadYa()},30000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadYa()});
 }
 </script>
 </body>
