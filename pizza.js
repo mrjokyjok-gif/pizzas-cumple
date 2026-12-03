@@ -114,7 +114,7 @@ function combos(list) {
   return [...m.values()].sort((a, b) => b.names.length - a.names.length || a.label.localeCompare(b.label, "es"));
 }
 
-/* Fills the counter, the summary and the cards; extra(o) adds controls to a card (admin only) */
+/* Fills the counter, the shop summary (only where the page has #combos) and the cards; extra(o) adds controls to a card (admin only) */
 function showList(list, extra) {
   const $ = s => document.querySelector(s), n = list.length, people = new Set(list.map(o => norm(o.n))).size;
   $("#nPz").textContent = n;
@@ -122,7 +122,8 @@ function showList(list, extra) {
   $("#left").textContent = !n ? "Todavía no ha llegado ninguna" : people === n ? (n === 1 ? "De 1 persona" : "Una por persona") : `De ${people} ${people === 1 ? "persona" : "personas"}`;
   $("#lst").hidden = n > 0;
   $("#lst").textContent = "Todavía no ha llegado ninguna pizza.";
-  $("#combos").innerHTML = combos(list).map(c => `<div class="combo"><b>${c.names.length}×</b><span>${esc(c.label)}</span><small>${esc(c.names.join(", "))}</small></div>`).join("");
+  const cb = $("#combos");
+  if (cb) cb.innerHTML = combos(list).map(c => `<div class="combo"><b>${c.names.length}×</b><span>${esc(c.label)}</span><small>${esc(c.names.join(", "))}</small></div>`).join("");
   $("#cards").innerHTML = list.map((o, ix) => `<article class="card"><svg viewBox="20 20 380 380" role="img" aria-label="${esc(`Pizza de ${o.n}: ${label(o)}`)}">${pizza(idsOf(o.i), "c" + ix, null, false)}</svg><div><h3>${esc(o.n || "Sin nombre")}</h3><p class="ci">${esc(label(o))}</p>${o.t ? `<p class="cm">${esc(when(o.t))}</p>` : ""}</div>${extra ? extra(o) : ""}</article>`).join("");
 }
 
